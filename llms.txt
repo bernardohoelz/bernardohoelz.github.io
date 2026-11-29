@@ -1,0 +1,16 @@
+# Bernardo Hoelz
+
+> Artigos de Bernardo Hoelz sobre arquitetura de sistemas, cloud e plataformas — decisões técnicas, limites e lições de produção.
+
+## Artigos
+
+- [A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams](https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/): Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.
+  - Tese central: O risco mais crítico na engenharia assistida por IA não é a alucinação do modelo, mas o humano ficar alucinado acreditando cegamente em um output extenso por falha de especificação e falta de capacidade de avaliação; o antídoto é tratar agentes como liderados técnicos (antropomorfismo gerencial), operando em ciclos curtos de decomposição, planejamento prévio e execução incremental.
+- [Da Biblioteconomia aos Agentes de IA: Arquitetando um Segundo Cérebro Editorial Git-Native com Guardrails-as-Code](https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/): Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.
+  - Tese central: Agentes de IA falham na coautoria técnica de longo prazo por dois motivos estruturais: falta de memória semântica navegável e degradação probabilística de instruções de prompt; a solução exige catalogação biblioteconômica acoplada a interceptadores determinísticos de código.
+
+## Páginas
+
+- [Sobre](https://bernardohoelz.com.br/sobre/)
+- [Feed RSS](https://bernardohoelz.com.br/rss.xml)
+- [LinkedIn](https://www.linkedin.com/in/bernardo-hoelz-4a54a136/)
