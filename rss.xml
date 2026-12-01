@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0">
   <channel>
     <title>Bernardo Hoelz</title>
     <link>https://bernardohoelz.com.br/</link>
-    <atom:link href="https://bernardohoelz.com.br/rss.xml" rel="self" type="application/rss+xml" />
     <description>Artigos de Bernardo Hoelz sobre arquitetura de sistemas, cloud e plataformas — decisões técnicas, limites e lições de produção.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Sun, 29 Nov 2026 18:29:58 +0000</lastBuildDate>
     <item>
       <title>A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams</title>
       <link>https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/</link>
-      <guid isPermaLink="true">https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/</guid>
-      <pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.</description>
+      <guid>https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/</guid>
+      <description>Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a &quot;alucinação humana&quot; — o deslumbramento cognitivo de aceitar outputs complexos que o próprio profissional não soube especificar nem consegue auditar.</description>
     </item>
     <item>
       <title>Da Biblioteconomia aos Agentes de IA: Arquitetando um Segundo Cérebro Editorial Git-Native com Guardrails-as-Code</title>
       <link>https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/</link>
-      <guid isPermaLink="true">https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/</guid>
-      <pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate>
-      <description>Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.</description>
+      <guid>https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/</guid>
+      <description>Arquitetura de um repositório Git-Native que une Classificação Facetada de Ranganathan, um Grafo de Conhecimento compilado estaticamente para LLMs e Guardrails-as-Code determinísticos (PreToolUse/PostToolUse) para coautoria técnica sem perda de voz autoral ou risco de vazamento.</description>
     </item>
   </channel>
 </rss>

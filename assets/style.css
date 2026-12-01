@@ -1,4 +1,4 @@
-/* bernardohoelz.com.br — Design Editorial v3 (Home 2 colunas 72rem + Leitura 40rem) */
+/* bernardohoelz.com.br — Design Editorial v3 (Multi-Locale + CJK Ready) */
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
@@ -11,8 +11,8 @@
   --code-bg: #111827;
   --code-text: #e5e7eb;
   --inline-code-bg: #e9edf3;
-  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif CJK JP", "Noto Serif CJK SC", "Noto Serif CJK KR", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK KR", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   color-scheme: light;
 }
@@ -81,6 +81,16 @@ button:focus-visible {
   border-radius: 3px;
 }
 
+.preview-banner {
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  text-align: center;
+  padding: 0.45rem 1rem;
+}
+
 .reading-progress {
   position: fixed;
   top: 0;
@@ -104,7 +114,7 @@ button:focus-visible {
   padding: 0 1.5rem;
 }
 
-/* Header */
+/* Header & Seletor Multi-Idioma */
 .site-header {
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--line);
@@ -114,6 +124,7 @@ button:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 .brand-name {
   font-family: var(--sans);
@@ -126,8 +137,9 @@ button:focus-visible {
   font-family: var(--sans);
   font-size: 0.95rem;
   display: flex;
-  gap: 1.5rem;
+  gap: 1.35rem;
   align-items: center;
+  flex-wrap: wrap;
 }
 .site-nav a {
   color: var(--muted);
@@ -141,6 +153,31 @@ button:focus-visible {
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-underline-offset: 0.35em;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.lang-switch a {
+  padding: 0.14rem 0.46rem;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.25;
+}
+.lang-switch a:hover { color: var(--ink); }
+.lang-switch a.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .theme-toggle {
@@ -215,7 +252,7 @@ button:focus-visible {
   gap: 0.5rem 1.25rem;
 }
 
-/* Lista de Artigos com Capa 16:10 */
+/* Lista de Artigos e Notas de Bancada com Capa 16:10 */
 .articles-feed {
   list-style: none;
   margin: 0;
@@ -275,11 +312,35 @@ button:focus-visible {
   gap: 0.35rem 0.9rem;
   margin: 0;
 }
+.badge-lab {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.08rem 0.45rem;
+  border-radius: 4px;
+}
 .feed-note {
   font-family: var(--sans);
   font-size: 0.92rem;
   color: var(--muted);
   margin: 2.25rem 0 0;
+}
+.sub-section-head {
+  margin: 3.25rem 0 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.sub-section-head h2 {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 0 0 0.35rem;
+}
+.sub-section-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
 @media (max-width: 60rem) {
@@ -297,7 +358,84 @@ button:focus-visible {
   }
 }
 
-/* Páginas de Índice (/artigos/, /sobre/) */
+/* Vitrine Compacta do Laboratório na Home */
+.home-labs-showcase {
+  margin-top: 3rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--line);
+}
+.home-labs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+.home-labs-head h2 {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.home-labs-all {
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.home-labs-all:hover { color: var(--accent); text-decoration: underline; }
+.home-labs-lead {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+.home-labs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-labs-item {
+  padding: 1rem 1.15rem;
+  margin-bottom: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.home-labs-item:last-child { margin-bottom: 0; }
+.home-labs-item h3 {
+  font-size: 1.12rem;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0.35rem 0 0.35rem;
+}
+.home-labs-item h3 a { text-decoration: none; }
+.home-labs-item h3 a:hover { color: var(--accent); }
+.home-labs-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.series-parts-inline {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--line);
+  font-family: var(--sans);
+  font-size: 0.83rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+}
+.series-parts-inline a {
+  text-decoration: none;
+  color: var(--ink);
+}
+.series-parts-inline a:hover { color: var(--accent); text-decoration: underline; }
+
+/* Páginas de Índice (/artigos/, /labs/, /sobre/) */
 .page-shell {
   padding: 2.75rem 0 4rem;
 }
@@ -316,34 +454,10 @@ button:focus-visible {
 .page-intro p {
   margin: 0;
   color: var(--muted);
-  max-width: 42rem;
+  max-width: 44rem;
 }
 
-.facet-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-.facet-btn {
-  font-family: var(--sans);
-  font-size: 0.84rem;
-  font-weight: 500;
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.facet-btn:hover { color: var(--ink); border-color: var(--muted); }
-.facet-btn.active {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
-
-/* Página de Artigo (Coluna de leitura 40rem + TOC lateral) */
+/* Página de Artigo / Nota de Bancada */
 .article-shell {
   padding: 2.5rem 0 4.5rem;
 }
@@ -368,6 +482,12 @@ button:focus-visible {
   letter-spacing: -0.015em;
   margin: 0 0 0.85rem;
   text-wrap: balance;
+}
+.provenance-note {
+  margin: 1rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
 }
 .bluf-note {
   margin: 1.5rem 0 0;
@@ -424,7 +544,7 @@ button:focus-visible {
 .toc-list a { color: var(--muted); text-decoration: none; }
 .toc-list a:hover { color: var(--accent); text-decoration: underline; }
 
-/* Tipografia de Leitura (65-75 caracteres) */
+/* Tipografia de Leitura */
 .prose {
   min-width: 0;
   font-size: 1.125rem;
@@ -483,15 +603,7 @@ button:focus-visible {
   text-underline-offset: 0.22em;
   cursor: help;
 }
-.wikilink {
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 0.22em;
-}
-.wikilink:hover { background: var(--accent-soft); text-decoration-style: solid; }
 .repo-ref { border-bottom: 1px dotted var(--muted); cursor: help; }
-.math-inline { font-family: var(--serif); font-style: italic; }
 
 /* Blocos de Código */
 .code-block {
@@ -577,17 +689,8 @@ tbody tr:last-child td { border-bottom: 0; }
   height: auto;
   display: block;
 }
-.diagram-box figcaption {
-  margin-top: 0.9rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
-  font-family: var(--sans);
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
 
-/* Metadados de Rodapé do Artigo e Série */
+/* Metadados de Rodapé e Gaveta de Script */
 .doc-footer-meta {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
@@ -609,6 +712,26 @@ tbody tr:last-child td { border-bottom: 0; }
   background: var(--inline-code-bg);
   padding: 0.14rem 0.45rem;
   border-radius: 4px;
+}
+.lab-drawer {
+  margin: 2rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+}
+.lab-drawer summary {
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink);
+}
+.lab-drawer summary:hover { color: var(--accent); }
+.lab-drawer[open] summary {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .related-block {

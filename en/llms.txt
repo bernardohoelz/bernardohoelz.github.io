@@ -1,0 +1,35 @@
+# Bernardo Hoelz (English)
+
+> Technical essays and lab notes by Bernardo Hoelz on systems architecture, cloud platforms, and deterministic AI engineering.
+
+## Articles
+
+- [The Hallucination Isn't the AI's—It's Yours: Incremental Agent Leadership in the Tiny Teams Era](https://bernardohoelz.com.br/en/articles/002-human-hallucination-incremental-agent-leadership/): Case study on orchestrating multiple parallel autonomous agent terminals using engineering management disciplines to prevent "human hallucination"—the cognitive dazzle of rubber-stamping fluent, high-volume LLM outputs that the engineer neither properly specified upfront nor has the review capacity to audit.
+  - Core thesis: The most dangerous failure mode in AI-assisted engineering is not model hallucination, but human hallucination—blindly rubber-stamping massive LLM outputs due to vague specifications and depleted review capacity; the antidote is managerial anthropomorphism, treating agent sessions as technical direct reports through short cycles of decomposition, upfront planning, and incremental execution.
+- [From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code](https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/): Architecture of a Git-Native repository combining Ranganathan's Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic Guardrails-as-Code (PreToolUse/PostToolUse) to sustain technical co-authoring without losing authorial voice or leaking proprietary context.
+  - Core thesis: AI agents fail at long-term technical co-authoring for two structural reasons: lack of navigable semantic memory and probabilistic degradation of prompt instructions; solving both requires pairing library-science cataloging with deterministic code interceptors.
+
+## Bench notes & hardware lab
+
+- [Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT](https://bernardohoelz.com.br/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/): How I paired an AI agent with OpenWrt's declarative UCI configuration to bridge two Wi-Fi uplinks (dual-WISP), clear a hidden 2.4 GHz channel lock, and intercept TCP sockets via loop-free hairpin DNAT at the gateway.
+  - Core thesis: Web GUIs hide low-level radio and firewall side effects in multi-radio topologies; treating OpenWrt UCI files as AI-auditable code lets you correlate voltage brown-outs, spectrum scanning, and L3/L4 redirection directly at the edge.
+- [CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP](https://bernardohoelz.com.br/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/): Kotlin message broker multiplexing a single-socket Wi-Fi OBD-II dongle between Jatco CVT diagnostics (ISO-TP Multi-Frame) and a dashboard scanner without register collisions.
+  - Core thesis: ELM327 adapters fail under concurrent clients by coupling a single TCP socket to global formatting registers; virtualizing per-client AT state and arbitrating per-ECU context switches eliminates contention in software.
+- [Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps](https://bernardohoelz.com.br/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/): How I used AI-assisted reverse engineering on Android JNI binaries and system services to fix muted audio on FM radio focus return and eliminate volume jumps between digital streaming and the analog MCU tuner.
+  - Core thesis: In aftermarket Android head units where the FM tuner feeds via direct analog bypass into the ADAU1701 DSP without crossing AudioFlinger, fixing focus and volume requires reopening the analog switch on the MCU and applying bidirectional attenuation coupled to AudioFocus.
+- [SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock](https://bernardohoelz.com.br/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/): How AI-assisted static analysis of OTA firmware packages prevented bricking a Qualcomm SM4250 aftermarket Android head unit and unlocked system-level control under UID 1000 using public AOSP test keys.
+  - Core thesis: In embedded automotive Android, flashing a generic GSI image over /system without auditing Project Treble isolation disables the external audio DSP and breaks the secondary MCU's 12V ACC switched ignition cutoff.
+- [Closed-Loop Casio PX-5S Calibration: MIDI SysEx, Reverse Engineering, and Fuzzy Logic](https://bernardohoelz.com.br/en/labs/003-closed-loop-px5s-calibration-midi-sysex-fuzzy/): How I combined AI agents, 48 kHz line-out capture, and fuzzy logic to approximate Yamaha YC88, Nord Stage 4, Kawai ES920, and Kurzweil PC4 stage piano timbres on a Casio PX-5S using YouTube reference matrices.
+  - Core thesis: Without physical measurement, an LLM merely guesses synthesis parameters; closing the loop with USB-MIDI, line-level audio capture, and fuzzy logic calibrates the instrument up to its fixed Wave ROM ceiling without inducing phase cancellation from over-equalization.
+- [Blueprint: Minimal PreToolUse Hook Blueprint for Guardrails-as-Code](https://bernardohoelz.com.br/en/labs/guardrail-hook-minimal/): Pure Python reference implementation (~75 lines) that intercepts PreToolUse JSON payloads over stdin and blocks compound shell commands or leaked credentials in under 10ms.
+
+## Alternate Languages
+
+- [Português](https://bernardohoelz.com.br/llms.txt)
+
+## Links
+
+- [Lab](https://bernardohoelz.com.br/en/labs/)
+- [About](https://bernardohoelz.com.br/en/about/)
+- [RSS](https://bernardohoelz.com.br/en/rss.xml)
+- [LinkedIn](https://www.linkedin.com/in/bernardo-hoelz-4a54a136/)

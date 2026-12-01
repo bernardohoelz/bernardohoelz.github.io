@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT – Bernardo Hoelz</title>
+  <meta name="description" content="How I paired an AI agent with OpenWrt&#x27;s declarative UCI configuration to bridge two Wi-Fi uplinks (dual-WISP), clear a hidden 2.4 GHz channel lock, and…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/labs/007-openwrt-duplo-wisp-uci-dnat-ia/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/labs/007-openwrt-duplo-wisp-uci-dnat-ia/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/en/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT – Bernardo Hoelz">
+  <meta property="og:description" content="How I paired an AI agent with OpenWrt&#x27;s declarative UCI configuration to bridge two Wi-Fi uplinks (dual-WISP), clear a hidden 2.4 GHz channel lock, and…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/007-openwrt-duplo-wisp-uci-dnat-ia-en-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT – Bernardo Hoelz">
+  <meta name="twitter:description" content="How I paired an AI agent with OpenWrt&#x27;s declarative UCI configuration to bridge two Wi-Fi uplinks (dual-WISP), clear a hidden 2.4 GHz channel lock, and…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/007-openwrt-duplo-wisp-uci-dnat-ia-en-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT", "description": "How I paired an AI agent with OpenWrt's declarative UCI configuration to bridge two Wi-Fi uplinks (dual-WISP), clear a hidden 2.4 GHz channel lock, and…", "inLanguage": "en", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/en/about/"}, "datePublished": "2026-12-01", "url": "https://bernardohoelz.com.br/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/", "image": "https://bernardohoelz.com.br/assets/capas/007-openwrt-duplo-wisp-uci-dnat-ia-en-og.png"}</script>
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/en/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/en/articles/">Articles</a>
+        <a href="/en/labs/" aria-current="page">Lab</a>
+        <a href="/en/about/">About</a>
+        <div class="lang-switch" role="group" aria-label="Select language"><a href="/labs/007-openwrt-duplo-wisp-uci-dnat-ia/" lang="pt-BR">PT</a><a href="/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/" lang="en" class="is-active" aria-current="true">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/labs/">Lab</a></div>
+    <h1>Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT</h1>
+    <div class="meta"><time datetime="2026-12-01">December 1, 2026</time><span>5 min read</span><span>Part 4 of AI-Assisted Automotive Engineering</span><span class="badge-lab">Bench note</span></div>
+    
+    <div class="bluf-note">
+      <div class="bluf-kicker">Summary &amp; core thesis</div>
+      <p>How I paired an AI agent with OpenWrt&#x27;s declarative UCI configuration to bridge two Wi-Fi uplinks (dual-WISP), clear a hidden 2.4 GHz channel lock, and intercept TCP sockets via loop-free hairpin DNAT at the gateway.</p>
+      <p>Web GUIs hide low-level radio and firewall side effects in multi-radio topologies; treating OpenWrt UCI files as AI-auditable code lets you correlate voltage brown-outs, spectrum scanning, and L3/L4 redirection directly at the edge.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <h2 id="1-the-bench-problem-and-the-android-trigger">1. The Bench Problem (and the Android Trigger)<a class="heading-anchor" href="#1-the-bench-problem-and-the-android-trigger" aria-label="#">#</a></h2>
+<p>To unify mobile internet and CAN telemetry onto a single cabin WLAN (<code>192.168.1.0/24</code>), I installed a compact <strong>OpenWrt travel router in the dash running dual Wi-Fi client uplinks (WISP)</strong>. <code>WISP #1</code> (<code>2.4 GHz</code>) joins the isolated Wi-Fi OBD-II dongle subnet (<code>192.168.0.10:35000</code>), while <code>WISP #2</code> connects to a <code>4G/5G</code> phone hotspot (<code>WAN</code>).</p>
+<p>The push to move routing intelligence onto OpenWrt came from a hard constraint in the Android head unit (<code>SM4250</code>): closed-source OBD apps hardcode <code>192.168.0.10:35000</code>, yet we needed their sockets routed into port <code>35002</code> of <a href="/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/"><code>OBD-Broker</code></a> (<abbr class="concept-term" title="Applying classic message-broker patterns (priority queueing, atomic context switching, and protocol bridging) to share single-socket mutable embedded transceivers across concurrent clients.">embedded CAN messaging</abbr>). OS-level interception via Android <code>VpnService</code> (<code>tun0</code>) broke whenever an app invoked an explicit Wi-Fi picker (<code>bindSocket</code> on <code>wlan0</code> with <code>explicitlySelected=true</code>): Android <code>netd</code> policy rule <code>13000</code> skips VPN capture (<code>12000</code>) and transmits straight out the physical radio. That turned the OpenWrt router into our deterministic control plane—operated by an AI agent over <code>SSH</code> and <code>UCI</code>.</p>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. AI Agent + UCI Control Plane; 2. OpenWrt Gateway (192.168.1.1); 3. Motivating App &amp; Physical Edge</desc>
+  <defs>
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+  <g>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">AI Agent + UCI Control Plane</text>
+    <rect x="32" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Declarative SSH Audit</text>
+    <text x="46" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(/etc/config/wireless &amp; firewall)</text>
+    <rect x="310" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">2.4 GHz RF Sanitization</text>
+    <text x="324" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Delete scan_list 2462 MHz)</text>
+    <rect x="588" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Loop-Free L3/L4 Policy</text>
+    <text x="602" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Hairpin DNAT + Exemption)</text>
+  </g>
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">OpenWrt Gateway (192.168.1.1)</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Dual-WISP Uplinks</text>
+    <text x="46" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Radio0 OBD + Radio1 WAN)</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Cabin WLAN Bridge</text>
+    <text x="324" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Subnet 192.168.1.0/24)</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">PREROUTING Firewall</text>
+    <text x="602" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(192.168.0.10:35000 -&gt; :35002)</text>
+  </g>
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Motivating App &amp; Physical Edge</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">VPN-Less Client Apps</text>
+    <text x="46" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(bindSocket Rule 13000)</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">OBD-Broker Upstream</text>
+    <text x="324" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Direct Route to Dongle)</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">ACC-Switched OBD Dongle</text>
+    <text x="602" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(No 8.5V Cranking Sag)</text>
+  </g>
+</svg></figure>
+<hr>
+<h2 id="2-where-web-wizards-luci-and-isolated-debugging-fail">2. Where Web Wizards (<code>LuCI</code>) and Isolated Debugging Fail<a class="heading-anchor" href="#2-where-web-wizards-luci-and-isolated-debugging-fail" aria-label="#">#</a></h2>
+<p>Configuring dual Wi-Fi clients and NAT reflection through the <code>LuCI</code> web interface planted three traps that masqueraded as application-layer socket bugs:</p>
+<ul><li><strong>Hidden <code>LuCI</code> repeater-wizard residue (<code>scan_list &#x27;2462&#x27;</code>)</strong>: when pairing the <code>radio0</code> client on the bench, the web wizard quietly wrote <code>list scan_list &#x27;2462&#x27;</code> and <code>option channel &#x27;11&#x27;</code> into <code>/etc/config/wireless</code>. That passed <code>freq_list=2462</code> to <code>wpa_supplicant</code>, blinding OpenWrt to every other <code>2.4 GHz</code> channel.</li><li><strong>Electrical cranking sag (<code>~8.5 V</code>) disguised as TCP timeouts</strong>: OBD Pin 16 (<code>+12V</code> battery constant) drops to <code>~8.5 V</code> during starter cranking, browning out the dongle radio or rebooting it onto another channel (<code>1–13</code>). Because OpenWrt only scanned <code>2462 MHz</code>, the broker hung in <code>CONNECTING</code>, tempting us to debug healthy Kotlin socket code (<abbr class="concept-term" title="Cognitive management model where the primary risk in AI-assisted engineering is not model hallucination, but human cognitive dazzle—rubber-stamping large outputs generated without upfront specs or short review loops.">human cognitive dazzle</abbr>).</li><li><strong>Self-interception loops in same-subnet NAT</strong>: redirecting <code>192.168.0.10:35000</code> back to a host on the same LAN (<code>192.168.1.100:35002</code>) without <code>MASQUERADE</code> reflection and without exempting the broker&#x27;s own egress socket creates an infinite loop where the multiplexer hijacks its own upstream link.</li></ul>
+<hr>
+<h2 id="3-closing-the-loop-by-treating-uci-as-code">3. Closing the Loop by Treating <code>UCI</code> as Code<a class="heading-anchor" href="#3-closing-the-loop-by-treating-uci-as-code" aria-label="#">#</a></h2>
+<p>Instead of clicking through <code>LuCI</code> screens, I fed OpenWrt&#x27;s declarative <code>/etc/config/wireless</code>, <code>/etc/config/network</code>, and <code>/etc/config/firewall</code> trees directly to the AI agent (<abbr class="concept-term" title="Engineering pattern coupling AI agents directly to physical measurements (PCM audio, CAN frames, binary checksums) so real hardware falsifies ungrounded guesses within seconds.">Hardware-in-the-Loop</abbr>):</p>
+<ol><li><strong>Spectrum unlock via <code>UCI wireless</code></strong>: correlating <code>uci show wireless</code> against <code>wpa_supplicant</code> state immediately surfaced the <code>scan_list &#x27;2462&#x27;</code> lock. Running <code>uci delete wireless.radio0.scan_list</code> and <code>uci set wireless.radio0.channel=&quot;auto&quot;</code> followed by <code>wifi reload radio0</code> unlocked full <code>2412–2472 MHz</code> scanning (Channels <code>1–13</code>), restoring link association at <code>1.89 ms</code> ping and <code>-29 dBm</code>.</li><li><strong>Loop-free hairpin DNAT in <code>UCI firewall</code> (<code>v0.5.0</code>)</strong>: we shifted packet capture to OpenWrt&#x27;s <code>PREROUTING</code> chain. Any cabin TCP SYN targeting <code>192.168.0.10:35000</code> undergoes <strong>hairpin DNAT</strong> back to <code>192.168.1.100:35002</code>, while the <code>OBD-Broker</code> upstream socket is explicitly exempted so it forwards cleanly across <code>WISP #1</code> to the physical dongle—retiring the Android VPN altogether.</li><li><strong>Switched <code>ACC</code> ignition power</strong>: moving dongle power off permanent Pin 16 (<code>+12V</code>) onto the switched <code>ACC</code> line eliminated the <code>~8.5 V</code> cranking brown-out.</li></ol>
+<p><strong>Practical limits (<em>trade-offs</em>):</strong> routing local sockets through OpenWrt in hairpin mode adds <code>~2 ms</code> of local RTT and requires a static DHCP lease (<code>192.168.1.100</code>) for the broker host, in exchange for complete independence from client OS routing policies.</p>
+<hr>
+<h2 id="4-verifiable-protocol-and-algorithm">4. Verifiable Protocol and Algorithm<a class="heading-anchor" href="#4-verifiable-protocol-and-algorithm" aria-label="#">#</a></h2>
+<p>The script <a href="#codigo-verificavel"><code>./lab/simulador_openwrt_uci_dnat.py</code></a> models both the <code>UCI</code> wireless audit across post-cranking channel hops and loop-free hairpin DNAT evaluation:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-python">targets_dongle = flow.dest_ip == &quot;192.168.0.10&quot; and flow.dest_port == 35000
+
+if dnat_enabled and targets_dongle and not flow.is_broker_upstream:
+    return {
+        &quot;action&quot;: &quot;HAIRPIN_DNAT_TO_BROKER&quot;,
+        &quot;endpoint&quot;: f&quot;{broker_host_ip}:{broker_port}&quot;,
+        &quot;intercepted_by_broker&quot;: True,
+        &quot;delivered&quot;: True,
+    }</code></pre></div>
+<p>In the simulation, when the dongle reboots onto <code>2437 MHz</code> (Channel 6), the <code>2462</code>-locked <code>UCI</code> drops the uplink (<code>DROP_WISP_LINK_DOWN</code>); once the AI-generated <code>uci</code> remediation runs, <code>bindSocket</code> client flows redirect to <code>:35002</code> (<code>intercepted_by_broker=True</code>) while the broker&#x27;s upstream socket forwards straight to hardware (<code>FORWARD_WISP1_UPSTREAM</code>).</p>
+<hr>
+<h2 id="5-takeaways-for-other-projects">5. Takeaways for Other Projects<a class="heading-anchor" href="#5-takeaways-for-other-projects" aria-label="#">#</a></h2>
+<ol><li><strong>Audit OpenWrt via plain-text <code>UCI</code>, never <code>LuCI</code> alone</strong>: exporting <code>/etc/config/*</code> for AI-assisted inspection exposes <code>wpa_supplicant</code> locks and zone interactions hidden by web wizards.</li><li><strong>Rule out RF and power sag before rewriting socket code</strong>: a pinned <code>scan_list</code> frequency plus an <code>~8.5 V</code> voltage dip reproduces the exact symptom of an application deadlock.</li><li><strong>Push stubborn packet capture to the gateway with an anti-loop guard</strong>: when client apps bind directly to physical interfaces, OpenWrt hairpin DNAT with an explicit upstream exemption beats maintaining OS-level VPN tunnels.</li></ol>
+      <div id="codigo-verificavel"></div>
+<details class="lab-drawer"><summary>View full executable script: <code>simulador_openwrt_uci_dnat.py</code> (119 lines, Python stdlib)</summary><div class="code-block" style="margin-bottom:0.25rem;"><div class="code-header"><span class="code-lang">simulador_openwrt_uci_dnat.py</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-py">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Verifiable Lab (PUB-2026-007):
+AI-Assisted OpenWrt UCI Radio Auditor and Loop-Free Hairpin DNAT Simulator.
+
+Demonstrates in pure Python (stdlib):
+1. Why residual LuCI wizard settings in /etc/config/wireless (scan_list=&#x27;2462&#x27;)
+   blind a 2.4 GHz WISP client when a peripheral reboots onto another channel
+   after a 12V cranking brown-out (~8.5V), and how UCI sanitization fixes it;
+2. How gateway-level hairpin DNAT on OpenWrt captures client sockets that bypass
+   OS-level VPNs (Android netd rule 13000 / bindSocket) while exempting the
+   OBD-Broker upstream socket from self-interception loops.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class OpenWrtRadioUci:
+    &quot;&quot;&quot;Declarative /etc/config/wireless state for the 2.4 GHz WISP client radio.&quot;&quot;&quot;
+
+    radio_name: str
+    channel_mode: str                  # e.g. &quot;11&quot; or &quot;auto&quot;
+    scan_list_mhz: tuple[int, ...]     # Empty tuple = full 2412..2472 MHz scan
+
+
+@dataclass(frozen=True)
+class ClientFlow:
+    &quot;&quot;&quot;TCP SYN flow traversing the cabin WLAN (192.168.1.0/24) on OpenWrt.&quot;&quot;&quot;
+
+    source_name: str
+    src_ip: str
+    dest_ip: str
+    dest_port: int
+    bound_to_physical_wlan: bool       # Android bindSocket (skips tun0 at rule 13000)
+    is_broker_upstream: bool = False
+
+
+def audit_uci_wireless(uci: OpenWrtRadioUci, dongle_freq_mhz: int) -&gt; tuple[bool, list[str]]:
+    &quot;&quot;&quot;Audit OpenWrt wireless UCI config against peripheral channel hopping.&quot;&quot;&quot;
+    remediation_cmds: list[str] = []
+    if uci.scan_list_mhz:
+        remediation_cmds.append(f&quot;uci delete wireless.{uci.radio_name}.scan_list&quot;)
+    if uci.channel_mode != &quot;auto&quot;:
+        remediation_cmds.append(f&#x27;uci set wireless.{uci.radio_name}.channel=&quot;auto&quot;&#x27;)
+    if remediation_cmds:
+        remediation_cmds.extend([&quot;uci commit wireless&quot;, f&quot;wifi reload {uci.radio_name}&quot;])
+
+    allowed_freqs = uci.scan_list_mhz or tuple(range(2412, 2477, 5))
+    wisp_associated = dongle_freq_mhz in allowed_freqs
+    return wisp_associated, remediation_cmds
+
+
+def evaluate_openwrt_hairpin_dnat(
+    flow: ClientFlow,
+    wisp_associated: bool,
+    dnat_enabled: bool,
+    broker_host_ip: str = &quot;192.168.1.100&quot;,
+    broker_port: int = 35002,
+) -&gt; dict[str, object]:
+    &quot;&quot;&quot;Evaluate OpenWrt PREROUTING hairpin DNAT and upstream loop exemption.&quot;&quot;&quot;
+    targets_dongle = flow.dest_ip == &quot;192.168.0.10&quot; and flow.dest_port == 35000
+
+    if dnat_enabled and targets_dongle and not flow.is_broker_upstream:
+        return {
+            &quot;action&quot;: &quot;HAIRPIN_DNAT_TO_BROKER&quot;,
+            &quot;endpoint&quot;: f&quot;{broker_host_ip}:{broker_port}&quot;,
+            &quot;intercepted_by_broker&quot;: True,
+            &quot;delivered&quot;: True,
+        }
+
+    if not wisp_associated:
+        return {
+            &quot;action&quot;: &quot;DROP_WISP_LINK_DOWN&quot;,
+            &quot;endpoint&quot;: f&quot;{flow.dest_ip}:{flow.dest_port}&quot;,
+            &quot;intercepted_by_broker&quot;: False,
+            &quot;delivered&quot;: False,
+        }
+
+    return {
+        &quot;action&quot;: &quot;FORWARD_WISP1_UPSTREAM&quot;,
+        &quot;endpoint&quot;: f&quot;{flow.dest_ip}:{flow.dest_port}&quot;,
+        &quot;intercepted_by_broker&quot;: False,
+        &quot;delivered&quot;: True,
+    }
+
+
+def main() -&gt; int:
+    locked_uci = OpenWrtRadioUci(radio_name=&quot;radio0&quot;, channel_mode=&quot;11&quot;, scan_list_mhz=(2462,))
+    sanitized_uci = OpenWrtRadioUci(radio_name=&quot;radio0&quot;, channel_mode=&quot;auto&quot;, scan_list_mhz=())
+
+    # After an 8.5V starter cranking brown-out, the OBD dongle reboots on Channel 6 (2437 MHz)
+    dongle_post_crank_mhz = 2437
+    ok_before, uci_fixes = audit_uci_wireless(locked_uci, dongle_post_crank_mhz)
+    ok_after, _ = audit_uci_wireless(sanitized_uci, dongle_post_crank_mhz)
+
+    app_flow = ClientFlow(&quot;Closed-OBD-App&quot;, &quot;192.168.1.100&quot;, &quot;192.168.0.10&quot;, 35000, True, False)
+    broker_flow = ClientFlow(&quot;OBD-Broker-Upstream&quot;, &quot;192.168.1.100&quot;, &quot;192.168.0.10&quot;, 35000, True, True)
+
+    res_locked = evaluate_openwrt_hairpin_dnat(broker_flow, wisp_associated=ok_before, dnat_enabled=True)
+    res_client = evaluate_openwrt_hairpin_dnat(app_flow, wisp_associated=ok_after, dnat_enabled=True)
+    res_upstream = evaluate_openwrt_hairpin_dnat(broker_flow, wisp_associated=ok_after, dnat_enabled=True)
+
+    print(&quot;=== OpenWrt AI Audit Simulation: UCI Radio Sanitization + Hairpin DNAT ===&quot;)
+    print(f&quot;1. Locked UCI (scan_list=2462 vs Dongle @ 2437 MHz) : associated={ok_before} -&gt; {res_locked[&#x27;action&#x27;]}&quot;)
+    print(f&quot;   AI-generated UCI remediation                     : {&#x27;; &#x27;.join(uci_fixes)}&quot;)
+    print(f&quot;2. Sanitized UCI (channel=&#x27;auto&#x27;) + App bindSocket  : {res_client[&#x27;action&#x27;]} -&gt; {res_client[&#x27;endpoint&#x27;]}&quot;)
+    print(f&quot;3. Broker Upstream Exemption (loop-free WISP #1)    : {res_upstream[&#x27;action&#x27;]} -&gt; {res_upstream[&#x27;endpoint&#x27;]}&quot;)
+
+    assert not ok_before and ok_after
+    assert res_client[&quot;intercepted_by_broker&quot;] is True
+    assert res_upstream[&quot;intercepted_by_broker&quot;] is False and res_upstream[&quot;delivered&quot;] is True
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre></div></details>
+      <div class="doc-footer-meta">
+        <div>Applied AI Eng &middot; Case study &middot; Senior / Staff</div>
+        <div class="doc-tags"><span class="doc-tag">#arquitetura-software</span><span class="doc-tag">#docs-as-code</span><span class="doc-tag">#engenharia-reversa</span><span class="doc-tag">#hardware-in-the-loop</span><span class="doc-tag">#python</span><span class="doc-tag">#sistemas-embarcados</span></div>
+      </div>
+      <section class="related-block"><h2>Series: AI-Assisted Automotive Engineering</h2><ol><li>Part 1 — <a href="/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/">SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock</a></li><li>Part 2 — <a href="/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/">Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps</a></li><li>Part 3 — <a href="/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/">CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP</a></li><li><strong>Part 4 — Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT</strong> (you are here)</li></ol></section>
+    </article>
+    <aside class="doc-toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="toc-h2"><a href="#1-the-bench-problem-and-the-android-trigger">1. The Bench Problem (and the Android Trigger)</a></li><li class="toc-h2"><a href="#2-where-web-wizards-luci-and-isolated-debugging-fail">2. Where Web Wizards (LuCI) and Isolated Debugging Fail</a></li><li class="toc-h2"><a href="#3-closing-the-loop-by-treating-uci-as-code">3. Closing the Loop by Treating UCI as Code</a></li><li class="toc-h2"><a href="#4-verifiable-protocol-and-algorithm">4. Verifiable Protocol and Algorithm</a></li><li class="toc-h2"><a href="#5-takeaways-for-other-projects">5. Takeaways for Other Projects</a></li><li class="toc-h2"><a href="#codigo-verificavel">Full executable script (./lab/)</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Static site, zero cookies.</span>
+      <div class="footer-links">
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

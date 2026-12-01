@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps – Bernardo Hoelz</title>
+  <meta name="description" content="How I used AI-assisted reverse engineering on Android JNI binaries and system services to fix muted audio on FM radio focus return and eliminate volume jumps…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/labs/005-reversa-binarios-audio-radio-fm-mcu/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/labs/005-reversa-binarios-audio-radio-fm-mcu/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/en/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps – Bernardo Hoelz">
+  <meta property="og:description" content="How I used AI-assisted reverse engineering on Android JNI binaries and system services to fix muted audio on FM radio focus return and eliminate volume jumps…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/005-reversa-binarios-audio-radio-fm-mcu-en-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps – Bernardo Hoelz">
+  <meta name="twitter:description" content="How I used AI-assisted reverse engineering on Android JNI binaries and system services to fix muted audio on FM radio focus return and eliminate volume jumps…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/005-reversa-binarios-audio-radio-fm-mcu-en-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps", "description": "How I used AI-assisted reverse engineering on Android JNI binaries and system services to fix muted audio on FM radio focus return and eliminate volume jumps…", "inLanguage": "en", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/en/about/"}, "datePublished": "2026-12-01", "url": "https://bernardohoelz.com.br/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/", "image": "https://bernardohoelz.com.br/assets/capas/005-reversa-binarios-audio-radio-fm-mcu-en-og.png"}</script>
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/en/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/en/articles/">Articles</a>
+        <a href="/en/labs/" aria-current="page">Lab</a>
+        <a href="/en/about/">About</a>
+        <div class="lang-switch" role="group" aria-label="Select language"><a href="/labs/005-reversa-binarios-audio-radio-fm-mcu/" lang="pt-BR">PT</a><a href="/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/" lang="en" class="is-active" aria-current="true">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/labs/">Lab</a></div>
+    <h1>Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps</h1>
+    <div class="meta"><time datetime="2026-12-01">December 1, 2026</time><span>4 min read</span><span>Part 2 of AI-Assisted Automotive Engineering</span><span class="badge-lab">Bench note</span></div>
+    
+    <div class="bluf-note">
+      <div class="bluf-kicker">Summary &amp; core thesis</div>
+      <p>How I used AI-assisted reverse engineering on Android JNI binaries and system services to fix muted audio on FM radio focus return and eliminate volume jumps between digital streaming and the analog MCU tuner.</p>
+      <p>In aftermarket Android head units where the FM tuner feeds via direct analog bypass into the ADAU1701 DSP without crossing AudioFlinger, fixing focus and volume requires reopening the analog switch on the MCU and applying bidirectional attenuation coupled to AudioFocus.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <h2 id="1-the-bench-problem">1. The bench problem<a class="heading-anchor" href="#1-the-bench-problem" aria-label="#">#</a></h2>
+<p>Aftermarket Android head units paired with an external microcontroller (<code>MCU</code>) exhibit two recurring audio defects reported across XDA Developers when switching between digital streaming (<strong>Spotify</strong> and <strong>Waze</strong>) and the hardware <strong>FM Radio</strong> tuner in daily driving.</p>
+<p>The first bug hits focus recovery: starting Spotify or answering a phone call mutes the FM radio as expected, but closing the stream and returning to the already open radio activity leaves the cabin completely silent until the app is force-closed. The second bug is a severe volume jump: while Spotify and Waze require master volume <code>26-30</code> (on the MCU&#x27;s <code>0-60</code> scale), the FM tuner blasts the speakers at that level and needs <code>5-8</code>.</p>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. Audio Binary Forensics; 2. Hybrid Bus (PCM vs Analog); 3. Closed-Loop MCU Control</desc>
+  <defs>
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+  <g>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Audio Binary Forensics</text>
+    <rect x="32" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">libRadioInterface.so</text>
+    <text x="46" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(JNI and SetRadioMute Pin)</text>
+    <rect x="310" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">XyautoServices &amp; DspSetting</text>
+    <text x="324" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(ADAU1701 Analog Switch)</text>
+    <rect x="588" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">fm.cbb.lib.RadioDevice</text>
+    <text x="602" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(framework.jar Gain 15/15)</text>
+  </g>
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Hybrid Bus (PCM vs Analog)</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Spotify and Waze</text>
+    <text x="46" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(AudioFlinger Digital Mixer)</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Si475x/TEF6686 FM Tuner</text>
+    <text x="324" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Pre-Amplified Analog Bypass)</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">External MCU (0-60 Scale)</text>
+    <text x="602" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(openAnalogChannel &amp; Mute)</text>
+  </g>
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Closed-Loop MCU Control</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Full AudioFocus Listener</text>
+    <text x="46" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Forced Retune on onResume)</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Bidirectional -16 Offset</text>
+    <text x="324" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(FM Chip 4/15 + MCU Step)</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">SWC Delta Memory</text>
+    <text x="602" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Proportional Restoration)</text>
+  </g>
+</svg></figure>
+<hr>
+<h2 id="2-where-the-obvious-path-fails">2. Where the obvious path fails<a class="heading-anchor" href="#2-where-the-obvious-path-fails" aria-label="#">#</a></h2>
+<p>AI-assisted reverse engineering of the head unit&#x27;s native binaries and system classes (<code>libRadioInterface.so</code>, <code>XyautoServices.apk</code>, <code>DspSetting.apk</code>, and <code>fm.cbb.lib.RadioDevice</code> inside <code>/system/framework/framework.jar</code>) uncovered the hardware reason behind both bugs:</p>
+<ul><li><strong>The FM tuner bypasses <code>AudioFlinger</code></strong>: audio from the <code>Si475x</code>/<code>TEF6686</code> tuner skips Android&#x27;s digital PCM mixer and feeds via <em>direct analog bypass into the <code>ADAU1701</code> DSP</em> at a pre-amplified electrical level, with internal <code>RadioDevice.setVolume</code> gain hardcoded to maximum (<code>15/15</code> on the <code>0-15</code> scale).</li><li><strong>Cached-frequency short-circuit on <code>onResume</code></strong>: when Spotify requests <code>AudioFocus</code>, the MCU cuts the analog switch (<code>openAnalogChannel(false)</code> and <code>SetRadioMute(true)</code>). When the radio regains focus on <code>onResume</code>, the stock code skips hardware retuning whenever <code>currentFreq == targetFreq</code>, never reopening <code>openAnalogChannel</code>.</li><li><strong>Master volume lives on the external MCU</strong>: adjusting Android&#x27;s <code>STREAM_MUSIC</code> stream only scales digital PCM audio and has zero effect on the MCU&#x27;s physical <code>0-60</code> attenuator.</li></ul>
+<hr>
+<h2 id="3-closing-the-control-loop">3. Closing the control loop<a class="heading-anchor" href="#3-closing-the-control-loop" aria-label="#">#</a></h2>
+<p>Using the <code>platform.pk8</code> system signature established in <a href="/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/"><code>PUB-2026-004</code></a>, we closed the hardware loop in three steps (<abbr class="concept-term" title="Engineering pattern coupling AI agents directly to physical measurements (PCM audio, CAN frames, binary checksums) so real hardware falsifies ungrounded guesses within seconds.">Hardware-in-the-Loop (HiL) Calibration for AI Agents</abbr>):</p>
+<ol><li><strong>Forced analog channel reopen on <code>AudioFocus</code></strong>: we wired a complete focus state machine (<code>AUDIOFOCUS_GAIN</code> + <code>onResume</code>) that executes <code>openAnalogChannel(true) -&gt; SetRadioMute(false) -&gt; forceHardwareRetune(currentFreq)</code>, bypassing the stale <code>currentFreq == targetFreq</code> guard.</li><li><strong>Tuner source pad and bidirectional MCU attenuator</strong>: we lowered the FM chip&#x27;s internal gain from <code>15/15</code> to <code>4/15</code> and added a bidirectional MCU volume offset (configurable across <code>-25</code>..<code>0</code> and calibrated at <code>-16</code> steps via <abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code for AI Agents</abbr>). When the FM tuner takes focus at master volume <code>26</code>, the MCU steps down to <code>10</code> automatically.</li><li><strong>Proportional restoration with Steering Wheel Controls (<code>SWC</code>) memory</strong>: on losing focus to Spotify (<code>AUDIOFOCUS_LOSS</code> or <code>onPause</code>), the service closes the analog switch and restores master volume <code>26</code> seamlessly, preserving any relative adjustments made via <em>Steering Wheel Controls (<code>SWC</code>)</em> during the radio session.</li></ol>
+<p><strong>Practical limits (<em>trade-offs</em>):</strong> the MCU volume step-down must execute before <code>SetRadioMute(false)</code> to prevent an electrical pop on the <code>ADAU1701</code> input bus, and the optimal <code>-16</code> offset depends on the specific motherboard&#x27;s analog pre-amp stage.</p>
+<hr>
+<h2 id="4-verifiable-protocol-and-algorithm">4. Verifiable protocol and algorithm<a class="heading-anchor" href="#4-verifiable-protocol-and-algorithm" aria-label="#">#</a></h2>
+<p>To avoid wiping out manual clicks on the <em>Steering Wheel Controls (<code>SWC</code>)</em>, the controller records <code>applied_offset</code> when entering FM mode and reverses that exact delta against the current volume on exit. From <a href="#codigo-verificavel"><code>./lab/simulador_foco_atenuador_mcu.py</code></a>:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-python">if state.attenuation_active:
+    final_fm_vol = state.mcu_volume
+    restored_vol = max(
+        self.MCU_VOL_MIN,
+        min(self.MCU_VOL_MAX, final_fm_vol - state.applied_offset),
+    )
+    state.mcu_volume = restored_vol
+    state.attenuation_active = False
+    state.applied_offset = 0</code></pre></div>
+<p>In the verifiable trace (<code>26 -&gt; 10 -&gt; 12 -&gt; 28</code>): Spotify starts at <code>26</code>; switching to FM drops the MCU to <code>10</code> (with chip gain at <code>4/15</code> and forced retune at <code>99.1 MHz</code>); the driver clicks <code>SWC</code> up to <code>12</code>; and when a call or Spotify reclaims focus, the MCU restores <code>28</code> without an acoustic jump.</p>
+<hr>
+<h2 id="5-takeaways-for-future-projects">5. Takeaways for future projects<a class="heading-anchor" href="#5-takeaways-for-future-projects" aria-label="#">#</a></h2>
+<ol><li><strong>Never trust software state caches over physical analog switches</strong>: skipping <code>forceHardwareRetune</code> because <code>currentFreq == targetFreq</code> fails whenever an external MCU has toggled <code>openAnalogChannel</code> and <code>SetRadioMute</code> out-of-band.</li><li><strong>Attenuate at the source before the power stage</strong>: dropping the FM tuner chip from <code>15/15</code> to <code>4/15</code> prevents clipping at the <code>ADAU1701</code> DSP input before the MCU offset is applied.</li><li><strong>Apply relative deltas for volume automation</strong>: restoring via <code>applied_offset</code> preserves human <code>SWC</code> adjustments across focus transitions.</li></ol>
+      <div id="codigo-verificavel"></div>
+<details class="lab-drawer"><summary>View full executable script: <code>simulador_foco_atenuador_mcu.py</code> (130 lines, Python stdlib)</summary><div class="code-block" style="margin-bottom:0.25rem;"><div class="code-header"><span class="code-lang">simulador_foco_atenuador_mcu.py</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-py">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Verifiable Lab (PUB-2026-005):
+Hybrid AudioFocus State Machine (Android PCM vs. Analog MCU Bus) and
+Bidirectional Volume Attenuator with Steering Wheel Control (SWC) Delta Memory.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class AutomotiveAudioState:
+    &quot;&quot;&quot;Hardware registers across the external MCU, ADAU1701 DSP, and FM tuner IC.&quot;&quot;&quot;
+
+    mcu_volume: int = 26                # Global external MCU attenuator scale: 0..60
+    fm_chip_gain: int = 15              # RadioDevice internal tuner gain (Si475x/TEF6686): 0..15
+    analog_channel_open: bool = False   # Analog switch feeding the ADAU1701 DSP bus
+    radio_mute: bool = True             # SetRadioMute hardware pin on the MCU
+    current_freq_khz: int = 99100       # 99.1 MHz tuned station
+    active_focus: str = &quot;PCM_ANDROID&quot;   # &quot;PCM_ANDROID&quot; (Spotify/Waze) or &quot;FM_ANALOG&quot;
+    attenuation_active: bool = False    # Reversible attenuator latch flag
+    applied_offset: int = 0             # Signed delta subtracted when entering FM focus
+    event_log: list[str] = field(default_factory=list)
+
+    def record(self, message: str) -&gt; None:
+        self.event_log.append(message)
+
+
+class McuRadioFocusController:
+    &quot;&quot;&quot;Implements the patched AudioFocus and bidirectional MCU attenuation contract.&quot;&quot;&quot;
+
+    MCU_VOL_MIN = 0
+    MCU_VOL_MAX = 60
+
+    def __init__(self, state: AutomotiveAudioState, fm_offset: int = -16, target_fm_gain: int = 4) -&gt; None:
+        if not (-25 &lt;= fm_offset &lt;= 0):
+            raise ValueError(&quot;Calibration guardrail: fm_offset must stay within -25..0.&quot;)
+        if not (0 &lt;= target_fm_gain &lt;= 15):
+            raise ValueError(&quot;Hardware guardrail: FM tuner gain must stay within 0..15.&quot;)
+        self.state = state
+        self.fm_offset = fm_offset
+        self.target_fm_gain = target_fm_gain
+
+    @staticmethod
+    def simulate_buggy_stock_on_resume(current_freq: int, target_freq: int) -&gt; str:
+        &quot;&quot;&quot;Reproduce the stock APK short-circuit bug when returning from Spotify.&quot;&quot;&quot;
+        if current_freq == target_freq:
+            return &quot;SKIPPED_BY_CACHE (openAnalogChannel remains FALSE -&gt; Muted FM!)&quot;
+        return &quot;RETUNE_EXECUTED&quot;
+
+    def acquire_radio_focus(self, target_freq_khz: int) -&gt; None:
+        &quot;&quot;&quot;Handle AUDIOFOCUS_GAIN / onResume with pre-gain cut and forced MCU retune.&quot;&quot;&quot;
+        state = self.state
+        state.fm_chip_gain = self.target_fm_gain
+
+        if not state.attenuation_active:
+            prev_vol = state.mcu_volume
+            next_vol = max(self.MCU_VOL_MIN, min(self.MCU_VOL_MAX, prev_vol + self.fm_offset))
+            state.applied_offset = next_vol - prev_vol  # e.g. 10 - 26 = -16
+            state.mcu_volume = next_vol
+            state.attenuation_active = True
+
+        # Forced sequence: openAnalogChannel(true) -&gt; SetRadioMute(false) -&gt; forceHardwareRetune
+        state.analog_channel_open = True
+        state.radio_mute = False
+        state.current_freq_khz = target_freq_khz
+        state.active_focus = &quot;FM_ANALOG&quot;
+        state.record(
+            f&quot;[FM_GAIN] Analog bus OPEN | Forced retune {target_freq_khz / 1000:.1f} MHz | &quot;
+            f&quot;ChipGain={state.fm_chip_gain}/15 | MCU Vol={state.mcu_volume} (offset {state.applied_offset})&quot;
+        )
+
+    def adjust_steering_wheel_volume(self, step_delta: int) -&gt; None:
+        &quot;&quot;&quot;Apply physical Steering Wheel Control (SWC) button steps during playback.&quot;&quot;&quot;
+        state = self.state
+        before = state.mcu_volume
+        state.mcu_volume = max(self.MCU_VOL_MIN, min(self.MCU_VOL_MAX, state.mcu_volume + step_delta))
+        state.record(
+            f&quot;[SWC] Driver adjusted {step_delta:+d} steps ({before} -&gt; {state.mcu_volume}) &quot;
+            f&quot;while on {state.active_focus}&quot;
+        )
+
+    def release_focus_to_pcm(self, reason: str = &quot;AUDIOFOCUS_LOSS (Spotify/Call)&quot;) -&gt; None:
+        &quot;&quot;&quot;Handle AUDIOFOCUS_LOSS / onPause by isolating analog bus and restoring PCM volume.&quot;&quot;&quot;
+        state = self.state
+        state.analog_channel_open = False
+        state.radio_mute = True
+        state.active_focus = &quot;PCM_ANDROID&quot;
+
+        if state.attenuation_active:
+            final_fm_vol = state.mcu_volume
+            restored_vol = max(
+                self.MCU_VOL_MIN,
+                min(self.MCU_VOL_MAX, final_fm_vol - state.applied_offset),
+            )
+            state.mcu_volume = restored_vol
+            state.attenuation_active = False
+            state.applied_offset = 0
+
+        state.record(
+            f&quot;[PCM_GAIN] {reason} | Analog bus CLOSED | &quot;
+            f&quot;MCU Vol restored to {state.mcu_volume} (preserving SWC delta)&quot;
+        )
+
+
+def main() -&gt; int:
+    print(&quot;=== Closed-Loop Simulation: Hybrid AudioFocus + MCU Attenuator ===&quot;)
+    stock_bug = McuRadioFocusController.simulate_buggy_stock_on_resume(99100, 99100)
+    print(f&quot;Stock APK behavior on onResume(99.1 MHz): {stock_bug}\n&quot;)
+
+    state = AutomotiveAudioState(mcu_volume=26)
+    controller = McuRadioFocusController(state, fm_offset=-16, target_fm_gain=4)
+
+    state.record(f&quot;[INIT] Spotify/Waze playing over AudioFlinger PCM | MCU Vol={state.mcu_volume}&quot;)
+    controller.acquire_radio_focus(target_freq_khz=99100)      # 26 -&gt; 10
+    controller.adjust_steering_wheel_volume(step_delta=+2)     # 10 -&gt; 12 via SWC
+    controller.release_focus_to_pcm(&quot;Spotify resumes focus&quot;)   # 12 -&gt; 28 without volume jump
+
+    for entry in state.event_log:
+        print(f&quot;  {entry}&quot;)
+
+    assert state.mcu_volume == 28, &quot;Invariant error: post-SWC restored volume must be 28.&quot;
+    assert not state.analog_channel_open and state.radio_mute, &quot;Analog bus must be isolated.&quot;
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre></div></details>
+      <div class="doc-footer-meta">
+        <div>Applied AI Eng &middot; Bench note &amp; Lab &middot; Senior / Staff</div>
+        <div class="doc-tags"><span class="doc-tag">#dsp-acustica</span><span class="doc-tag">#engenharia-reversa</span><span class="doc-tag">#hardware-in-the-loop</span><span class="doc-tag">#python</span><span class="doc-tag">#sistemas-embarcados</span></div>
+      </div>
+      <section class="related-block"><h2>Series: AI-Assisted Automotive Engineering</h2><ol><li>Part 1 — <a href="/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/">SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock</a></li><li><strong>Part 2 — Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps</strong> (you are here)</li><li>Part 3 — <a href="/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/">CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP</a></li><li>Part 4 — <a href="/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/">Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT</a></li></ol></section>
+    </article>
+    <aside class="doc-toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="toc-h2"><a href="#1-the-bench-problem">1. The bench problem</a></li><li class="toc-h2"><a href="#2-where-the-obvious-path-fails">2. Where the obvious path fails</a></li><li class="toc-h2"><a href="#3-closing-the-control-loop">3. Closing the control loop</a></li><li class="toc-h2"><a href="#4-verifiable-protocol-and-algorithm">4. Verifiable protocol and algorithm</a></li><li class="toc-h2"><a href="#5-takeaways-for-future-projects">5. Takeaways for future projects</a></li><li class="toc-h2"><a href="#codigo-verificavel">Full executable script (./lab/)</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Static site, zero cookies.</span>
+      <div class="footer-links">
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

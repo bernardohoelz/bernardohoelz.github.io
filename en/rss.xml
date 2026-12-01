@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Bernardo Hoelz</title>
+    <link>https://bernardohoelz.com.br/en/</link>
+    <description>Technical essays and lab notes by Bernardo Hoelz on systems architecture, cloud platforms, and deterministic AI engineering.</description>
+    <language>en</language>
+    <item>
+      <title>The Hallucination Isn&#x27;t the AI&#x27;s—It&#x27;s Yours: Incremental Agent Leadership in the Tiny Teams Era</title>
+      <link>https://bernardohoelz.com.br/en/articles/002-human-hallucination-incremental-agent-leadership/</link>
+      <guid>https://bernardohoelz.com.br/en/articles/002-human-hallucination-incremental-agent-leadership/</guid>
+      <description>Case study on orchestrating multiple parallel autonomous agent terminals using engineering management disciplines to prevent &quot;human hallucination&quot;—the cognitive dazzle of rubber-stamping fluent, high-volume LLM outputs that the engineer neither properly specified upfront nor has the review capacity to audit.</description>
+    </item>
+    <item>
+      <title>From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code</title>
+      <link>https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/</link>
+      <guid>https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/</guid>
+      <description>Architecture of a Git-Native repository combining Ranganathan&#x27;s Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic Guardrails-as-Code (PreToolUse/PostToolUse) to sustain technical co-authoring without losing authorial voice or leaking proprietary context.</description>
+    </item>
+  </channel>
+</rss>

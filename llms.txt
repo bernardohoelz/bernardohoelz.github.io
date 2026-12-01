@@ -1,16 +1,35 @@
-# Bernardo Hoelz
+# Bernardo Hoelz (Português)
 
 > Artigos de Bernardo Hoelz sobre arquitetura de sistemas, cloud e plataformas — decisões técnicas, limites e lições de produção.
 
 ## Artigos
 
-- [A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams](https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/): Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.
-  - Tese central: O risco mais crítico na engenharia assistida por IA não é a alucinação do modelo, mas o humano ficar alucinado acreditando cegamente em um output extenso por falha de especificação e falta de capacidade de avaliação; o antídoto é tratar agentes como liderados técnicos (antropomorfismo gerencial), operando em ciclos curtos de decomposição, planejamento prévio e execução incremental.
-- [Da Biblioteconomia aos Agentes de IA: Arquitetando um Segundo Cérebro Editorial Git-Native com Guardrails-as-Code](https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/): Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.
-  - Tese central: Agentes de IA falham na coautoria técnica de longo prazo por dois motivos estruturais: falta de memória semântica navegável e degradação probabilística de instruções de prompt; a solução exige catalogação biblioteconômica acoplada a interceptadores determinísticos de código.
+- [A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams](https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/): Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a "alucinação humana" — o deslumbramento cognitivo de aceitar outputs complexos que o próprio profissional não soube especificar nem consegue auditar.
+  - Core thesis: O risco mais crítico na engenharia assistida por IA não é a alucinação do modelo, mas o humano ficar alucinado acreditando cegamente em um output extenso por falha de especificação e falta de capacidade de avaliação; o antídoto é tratar agentes como liderados técnicos (antropomorfismo gerencial), operando em ciclos curtos de decomposição, planejamento prévio e execução incremental.
+- [Da Biblioteconomia aos Agentes de IA: Arquitetando um Segundo Cérebro Editorial Git-Native com Guardrails-as-Code](https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/): Arquitetura de um repositório Git-Native que une Classificação Facetada de Ranganathan, um Grafo de Conhecimento compilado estaticamente para LLMs e Guardrails-as-Code determinísticos (PreToolUse/PostToolUse) para coautoria técnica sem perda de voz autoral ou risco de vazamento.
+  - Core thesis: Agentes de IA falham na coautoria técnica de longo prazo por dois motivos estruturais: falta de memória semântica navegável e degradação probabilística de instruções de prompt; a solução exige catalogação biblioteconômica acoplada a interceptadores determinísticos de código.
 
-## Páginas
+## Laboratório & notas de bancada
 
+- [Reconfigurando um roteador OpenWrt com IA: duplo-WISP, auditoria UCI e hairpin DNAT no painel](https://bernardohoelz.com.br/labs/007-openwrt-duplo-wisp-uci-dnat-ia/): Como usei um agente de IA sobre a configuração declarativa UCI do OpenWrt para unir dois enlaces Wi-Fi (WISP), eliminar uma trava oculta de RF em 2.4 GHz e interceptar conexões TCP via hairpin DNAT sem depender de VPN no cliente.
+  - Core thesis: Interfaces web de roteadores escondem restrições de rádio e firewall em topologias não triviais; tratar o UCI do OpenWrt como código auditável por IA permite cruzar quedas elétricas, varredura de espectro e redirecionamento L3/L4 direto no gateway.
+- [Padrões de mensageria na rede CAN: multiplexando um chip ELM327 com sessões virtuais e ISO-TP](https://bernardohoelz.com.br/labs/006-mensageria-rede-can-broker-elm327-isotp/): Message Broker em Kotlin para compartilhar um adaptador OBD-II ELM327 single-socket entre diagnóstico CVT (ISO-TP Multi-Frame) e scanner de painel sem colisão de registradores.
+  - Core thesis: Adaptadores ELM327 falham sob múltiplos clientes por acoplarem socket TCP e formatação global; virtualizar a sessão AT por cliente e arbitrar a troca de contexto por ECU elimina o conflito em software.
+- [Engenharia reversa nos binários de áudio: consertando foco e salto de volume do rádio FM na MCU](https://bernardohoelz.com.br/labs/005-reversa-binarios-audio-radio-fm-mcu/): Como usei engenharia reversa assistida por IA em binários JNI e serviços de sistema Android para corrigir o mudo no retorno ao Rádio FM e o salto de volume entre streaming e sintonizador analógico na MCU.
+  - Core thesis: Em centrais automotivas onde o sintonizador FM entra por via analógica direta no DSP sem passar pelo AudioFlinger, consertar foco e volume exige reabrir o canal na MCU e aplicar atenuação bidirecional acoplada ao AudioFocus.
+- [Forense de firmware em central SM4250: chaves AOSP abertas, violação do Project Treble e desbloqueio via UID 1000](https://bernardohoelz.com.br/labs/004-forense-firmware-sm4250-treble-uid1000/): Como a análise estática de pacotes OTA com agentes de IA evitou o brick de uma central automotiva Qualcomm SM4250 e permitiu desbloqueá-la via UID 1000 usando as chaves públicas do AOSP.
+  - Core thesis: Em Android automotivo embarcado, substituir /system por uma imagem GSI genérica sem auditar o Project Treble desliga o DSP de áudio e impede o corte pós-chave 12V do MCU secundário.
+- [Calibrando um Casio PX-5S em malha fechada: MIDI SysEx, engenharia reversa e lógica fuzzy](https://bernardohoelz.com.br/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/): Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e Kurzweil PC4 a partir de áudios do YouTube.
+  - Core thesis: Sem medição física, um LLM só chuta parâmetros de síntese; fechar o loop com USB-MIDI, captura de linha e lógica fuzzy permite calibrar o instrumento até o limite da Wave ROM sem destruir a fase com equalização excessiva.
+- [Blueprint: Blueprint Mínimo de Hook PreToolUse para Guardrails-as-Code](https://bernardohoelz.com.br/labs/guardrail-hook-minimal/): Implementação de referência em Python puro (~70 linhas) que intercepta eventos PreToolUse via stdin JSON e bloqueia comandos compostos de shell ou exposição de segredos em menos de 10ms.
+
+## Alternate Languages
+
+- [English](https://bernardohoelz.com.br/en/llms.txt)
+
+## Links
+
+- [Laboratório](https://bernardohoelz.com.br/labs/)
 - [Sobre](https://bernardohoelz.com.br/sobre/)
-- [Feed RSS](https://bernardohoelz.com.br/rss.xml)
+- [RSS](https://bernardohoelz.com.br/rss.xml)
 - [LinkedIn](https://www.linkedin.com/in/bernardo-hoelz-4a54a136/)

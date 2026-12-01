@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calibrando um Casio PX-5S em malha fechada: MIDI SysEx, engenharia reversa e lógica fuzzy – Bernardo Hoelz</title>
+  <meta name="description" content="Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/labs/003-closed-loop-px5s-calibration-midi-sysex-fuzzy/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="Calibrando um Casio PX-5S em malha fechada: MIDI SysEx, engenharia reversa e lógica fuzzy – Bernardo Hoelz">
+  <meta property="og:description" content="Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/003-calibracao-acustica-px5s-midi-sysex-fuzzy-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Calibrando um Casio PX-5S em malha fechada: MIDI SysEx, engenharia reversa e lógica fuzzy – Bernardo Hoelz">
+  <meta name="twitter:description" content="Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/003-calibracao-acustica-px5s-midi-sysex-fuzzy-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Calibrando um Casio PX-5S em malha fechada: MIDI SysEx, engenharia reversa e lógica fuzzy", "description": "Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e…", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/sobre/"}, "datePublished": "2026-12-01", "url": "https://bernardohoelz.com.br/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/", "image": "https://bernardohoelz.com.br/assets/capas/003-calibracao-acustica-px5s-midi-sysex-fuzzy-og.png"}</script>
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="/artigos/">Artigos</a>
+        <a href="/labs/" aria-current="page">Laboratório</a>
+        <a href="/sobre/">Sobre</a>
+        <div class="lang-switch" role="group" aria-label="Selecionar idioma"><a href="/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/" lang="pt-BR" class="is-active" aria-current="true">PT</a><a href="/en/labs/003-closed-loop-px5s-calibration-midi-sysex-fuzzy/" lang="en">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/">Início</a> / <a href="/labs/">Laboratório</a></div>
+    <h1>Calibrando um Casio PX-5S em malha fechada: MIDI SysEx, engenharia reversa e lógica fuzzy</h1>
+    <div class="meta"><time datetime="2026-12-01">1 de dezembro de 2026</time><span>5 min de leitura</span><span class="badge-lab">Nota de bancada · Exclusivo no site</span></div>
+    
+    <div class="bluf-note">
+      <div class="bluf-kicker">Resumo e tese central</div>
+      <p>Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e Kurzweil PC4 a partir de áudios do YouTube.</p>
+      <p>Sem medição física, um LLM só chuta parâmetros de síntese; fechar o loop com USB-MIDI, captura de linha e lógica fuzzy permite calibrar o instrumento até o limite da Wave ROM sem destruir a fase com equalização excessiva.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <h2 id="1-o-problema-de-bancada">1. O problema de bancada<a class="heading-anchor" href="#1-o-problema-de-bancada" aria-label="#">#</a></h2>
+<p>Quis aproximar no <strong>Casio Privia PX-5S</strong> quatro timbres de teclados de palco usando matrizes de áudio extraídas do YouTube: <strong>Yamaha YC61/YC88</strong> (CFX), <strong>Nord Stage 4</strong> (White Grand), <strong>Kawai ES920</strong> (SK-EX) e <strong>Kurzweil PC4</strong> (Stage Grand). Escolher teclados reais em vez de gravações de pianos acústicos em sala de concerto foi intencional: o áudio já reflete um timbre de linha pronto para palco e PA, sem reverberação de sala aberta.</p>
+<p>O PX-5S tem motor de síntese suficiente para chegar perto (4 zonas, até 6 camadas por nota, filtros <em>TVF</em>, simulador de tampa e EQ paramétrico de 4 bandas), mas sua Wave ROM é fixa e ajustar milhares de parâmetros pelo visor LCD ou pelo editor antigo de Windows não escala. Além disso, rodo meus agentes em <strong>WSL2 (Ubuntu) sobre Windows 11</strong> sem privilégio de administrador para instalar drivers USB, com o piano ligado via USB-MIDI e as saídas <code>LINE OUT L/R</code> conectadas a uma placa <strong>M-Audio M-Track Plus</strong>.</p>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. Protocolo e Engenharia Reversa; 2. Malha Fechada (WSL2 &lt;-&gt; Win11); 3. Avaliacao e Protecao</desc>
+  <defs>
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+  <g>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Protocolo e Engenharia Reversa</text>
+    <rect x="32" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">8.615 Offsets Extraidos</text>
+    <text x="46" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(patch_bitmap e tone_bitmap)</text>
+    <rect x="310" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Codec Binario .ZPF/.ZLT</text>
+    <text x="324" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(11.639 bytes + CRC32)</text>
+    <rect x="588" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Motor MIDI SysEx</text>
+    <text x="602" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(F0 44 17 02 em 7-bit)</text>
+  </g>
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Malha Fechada (WSL2 &lt;-&gt; Win11)</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Ponte winmm.dll sem Admin</text>
+    <text x="46" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(PowerShell + C#)</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Disparo MIDI 3 Zonas</text>
+    <text x="324" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Frase Padrao de Teste)</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Captura WAV 48 kHz</text>
+    <text x="602" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(M-Audio Line In L/R)</text>
+  </g>
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Avaliacao e Protecao</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">FFT em 7 Bandas</text>
+    <text x="46" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Ancora em 400-1000 Hz)</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Controlador Fuzzy</text>
+    <text x="324" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Carater, Naturalidade, Fase)</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Guardrails de Hardware</text>
+    <text x="602" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Slot 0-0 + Full Backup)</text>
+  </g>
+</svg></figure>
+<hr>
+<h2 id="2-onde-o-caminho-obvio-falha">2. Onde o caminho óbvio falha<a class="heading-anchor" href="#2-onde-o-caminho-obvio-falha" aria-label="#">#</a></h2>
+<ul><li><strong><code>usbipd-win</code> no WSL2</strong>: exige permissão de administrador no host, sequestra a porta USB do Windows e perde a conexão quando o teclado entra em espera.</li><li><strong>Ajustar no ouvido ou pedir valores ao LLM</strong>: o ouvido cansa em poucos minutos (efeito Fletcher-Munson) e o modelo de IA não conhece o espectro gravado na ROM do instrumento. Pedir parâmetros sem medição física vira chute bem formatado (<abbr class="concept-term" title="Modelo de gestão cognitiva para engenharia assistida por IA onde o principal risco mitigado não é a alucinação do modelo, mas o deslumbramento do revisor humano perante outputs extensos gerados sem especificação prévia; propõe liderar agentes como especialistas através de decomposição de problemas e ciclos curtos de feedback.">Alucinação Humana e Liderança Incremental de Agentes (Tiny Teams)</abbr>).</li><li><strong>Minimizar erro quadrático (RMSE) bruto</strong>: os vídeos do YouTube têm compressão de áudio, níveis distintos e motores próprios de síntese. Tentar zerar a diferença em dB força ganhos de EQ acima de <code>+6 dB</code> e liga camadas sem necessidade, gerando cancelamento de fase e som metálico.</li></ul>
+<hr>
+<h2 id="3-como-fechei-a-malha">3. Como fechei a malha<a class="heading-anchor" href="#3-como-fechei-a-malha" aria-label="#">#</a></h2>
+<p>Dividi a implementação em passos curtos (<abbr class="concept-term" title="Padrão em que o agente de IA atua acoplado a medições físicas reais (áudio PCM, barramento CAN, checksums binários), usando o próprio hardware como verificador imediato contra palpites sem base.">Calibração Hardware-in-the-Loop (HiL) para Agentes</abbr>):</p>
+<ol><li><strong>Ponte <code>winmm.dll</code> em espaço de usuário</strong>: o código analítico roda em Python no WSL2 e conversa via <em>pipe</em> com um processo leve em C#/PowerShell no Windows. Como o PX-5S e a M-Audio são <em>Class-Compliant</em>, o Windows já entrega <code>midiOut</code>/<code>midiIn</code> (<code>&lt; 1,5 ms</code>) e gravação <code>waveIn</code> estéreo (<code>48 kHz / 16-bit</code>) sincronizados sem precisar de admin.</li><li><strong>Reversa do <code>.ZPF</code> e SysEx em tempo real</strong>: extraímos dos recursos <code>zlib</code> do editor da fabricante os <strong>8.615 offsets de bits</strong> (<code>patch_bitmap.csv</code>) e montamos um codec nativo <code>.ZPF</code> (<code>11.639 bytes</code> com <code>CRC32</code> IEEE 802.3) junto ao protocolo SysEx <code>F0 44 17 02</code>. O arquivo <code>.ZPF</code> não guarda número de slot internamente; o destino vai apenas no cabeçalho SysEx, o que permite alternar timbres em testes A/B direto na RAM sem pendrive.</li><li><strong>Guardrails físicos em código (<abbr class="concept-term" title="Arquitetura de governança determinística que intercepta chamadas de ferramentas de agentes LLM (PreToolUse e PostToolUse) usando catálogo declarativo YAML e validação em tempo de execução (&lt;30ms).">Guardrails-as-Code para Agentes de IA</abbr>)</strong>: o CLI trava escrita no slot <code>0-0</code> (preservado para comparação A/B), descobre sozinho slots <code>&quot;No Assign&quot;</code>, salva backup integral das 29 configurações globais (reversível sem <em>Factory Reset</em>) e mede a diferença <code>L/R</code> do WAV gravado (<code>&lt;= 2 dB</code>) para alertar caso eu tenha esbarrado nos knobs <code>GAIN 1/2</code> ou deixado a monitoração da M-Audio em <code>MONO</code>.</li></ol>
+<p><strong>Limites práticos (<em>trade-offs</em>):</strong> a Wave ROM fixa impõe um teto físico claro (não substitui <em>samplers</em> de dezenas de gigabytes); cada sonda leva cerca de 4 segundos aguardando a queda do <em>sustain</em>; e os sliders/knobs do teclado precisam ficar imóveis durante a sessão para não enviar mensagens <code>CC</code> que sobrescrevam a RAM.</p>
+<hr>
+<h2 id="4-controle-fuzzy-e-parcimonia-de-camadas">4. Controle fuzzy e parcimônia de camadas<a class="heading-anchor" href="#4-controle-fuzzy-e-parcimonia-de-camadas" aria-label="#">#</a></h2>
+<p>O analisador divide o áudio capturado em <strong>7 bandas espectrais</strong> normalizadas pela região de corpo (<code>400–1000 Hz = 0 dB</code>) e aplica lógica fuzzy (Zadeh / Mamdani) combinando três critérios em <code>[0, 1]</code>:</p>
+<ul><li><strong>$\mu_{\text{caráter}}$</strong>: proximidade com a matriz do teclado alvo, usando zona morta de <code>1,8 dB</code> para ignorar artefatos de codec do YouTube.</li><li><strong>$\mu_{\text{naturalidade}}$</strong>: mantém nota máxima até <code>±4,5 dB</code> de EQ e penaliza curvas agressivas.</li><li><strong>$\mu_{\text{parcimônia}}$</strong>: aplica Navalha de Occam nas zonas ativas. Para o White Grand (<strong>Nord Stage 4</strong>) e o <strong>Kurzweil PC4</strong>, duas zonas bastam; para o CFX (<strong>Yamaha YC88</strong>) e o SK-EX (<strong>Kawai ES920</strong>), o controlador liga a 3ª zona (<code>G3..C8</code>) para abrir o registro agudo.</li></ul>
+<p>No script <a href="#codigo-verificavel"><code>./lab/calibrador_acustico_fuzzy_sysex.py</code></a>, a regra de parada combina os três pesos:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copiado">Copiar</button></div><pre><code class="language-python">pareto_score = round(
+    (mu_character ** 0.60) * (mu_naturalness ** 0.25) * (mu_parsimony ** 0.15),
+    3,
+)
+
+if mu_character &gt;= 0.80 and mu_naturalness &gt;= 0.80 and not pruning_notes:
+    decision = &quot;STOP_OPTIMAL_MATCH&quot;
+elif mu_character &gt;= 0.68 and mu_naturalness &lt; 0.72:
+    decision = &quot;STOP_HARDWARE_CEILING&quot;</code></pre></div>
+<p>Rodando a simulação local, o preset de fábrica <code>0-0</code> pede ajuste (<code>Pareto = 0.823</code>), o ajuste cego por RMSE trava por excesso de EQ e fase ruim (<code>STOP_HARDWARE_CEILING</code>, <code>Pareto = 0.744</code>, pedindo corte da Zona 3), e o perfil calibrado de 3 zonas converge sem distorção (<code>STOP_OPTIMAL_MATCH</code>, <code>Pareto = 0.974</code>).</p>
+<hr>
+<h2 id="5-o-que-fica-para-outros-projetos">5. O que fica para outros projetos<a class="heading-anchor" href="#5-o-que-fica-para-outros-projetos" aria-label="#">#</a></h2>
+<ol><li><strong>Mapeie o binário antes de iterar</strong>: extrair a tabela de offsets e validar o <code>CRC32</code> logo no início elimina tentativa e erro sobre protocolo proprietário.</li><li><strong>Use zona morta ao otimizar sinais reais</strong>: sem faixa de tolerância, qualquer otimizador acústico persegue ruído de gravação e destrói o timbre.</li><li><strong>Proteja o hardware no código, não no prompt</strong>: bloquear o slot <code>0-0</code> em <code>if slot_pset == 0</code> e auditar o balanço <code>L/R</code> da placa salvou dezenas de testes contra erro humano e diluição de contexto (<a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/"><code>PUB-2026-001</code></a>).</li></ol>
+      <div id="codigo-verificavel"></div>
+<details class="lab-drawer"><summary>Ver script completo executável: <code>calibrador_acustico_fuzzy_sysex.py</code> (277 linhas, Python stdlib)</summary><div class="code-block" style="margin-bottom:0.25rem;"><div class="code-header"><span class="code-lang">calibrador_acustico_fuzzy_sysex.py</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copiado">Copiar</button></div><pre><code class="language-py">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Verifiable Lab (PUB-2026-003):
+7-bit/CRC32 MIDI SysEx Engine and Parsimonious Fuzzy Acoustic Controller.
+
+Demonstrates in pure Python (stdlib) how to close the calibration loop of a fixed
+Wave ROM stage piano (Casio Privia PX-5S) against stage keyboard reference matrices
+without over-equalizing or introducing multi-zone phase cancellation.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import binascii
+import math
+from dataclasses import dataclass
+
+CASIO_ID = 0x44
+PX5S_MODEL = (0x17, 0x02)
+ACT_IPS = 0x01      # Individual Parameter Send (real-time RAM edit)
+CAT_PATCH = 0x02    # Stage Setting category (Master EQ, Compressor, Zones)
+
+
+@dataclass(frozen=True)
+class PianoSynthesisProfile:
+    &quot;&quot;&quot;Optional synthesis degrees of freedom evaluated inside the closed loop.&quot;&quot;&quot;
+
+    name: str
+    eq_gains_db: tuple[int, int, int, int]  # Low (125Hz), Mid1 (315Hz), Mid2 (2.5kHz), High (8kHz)
+    cutoff_offset_midi: int                 # 64 = neutral (0..127)
+    zone2_body_enabled: bool                # Woody low-mid reinforcement layer (A0..C5)
+    zone2_volume: int
+    zone3_bright_enabled: bool              # Upper harmonic / attack layer (G3..C8)
+    zone3_volume: int
+
+
+# ---------------------------------------------------------------------------
+# 1. Binary MIDI SysEx Protocol: 7-bit Packing and IEEE 802.3 CRC32
+# ---------------------------------------------------------------------------
+
+def pack_7bit_midi_bytes(raw_8bit: bytes) -&gt; list[int]:
+    &quot;&quot;&quot;Pack an 8-bit byte stream into 7-bit safe MIDI data words (0x00..0x7F).&quot;&quot;&quot;
+    packed: list[int] = []
+    accumulator = 0
+    bits_in_acc = 0
+    for byte in raw_8bit:
+        accumulator |= byte &lt;&lt; bits_in_acc
+        bits_in_acc += 8
+        while bits_in_acc &gt;= 7:
+            packed.append(accumulator &amp; 0x7F)
+            accumulator &gt;&gt;= 7
+            bits_in_acc -= 7
+    if bits_in_acc &gt; 0:
+        packed.append(accumulator &amp; 0x7F)
+    return packed
+
+
+def compute_sysex_crc32_5bytes(payload: bytes) -&gt; list[int]:
+    &quot;&quot;&quot;Compute IEEE 802.3 CRC32 and encode it into five 7-bit MIDI bytes (LSB-first).&quot;&quot;&quot;
+    crc = binascii.crc32(payload) &amp; 0xFFFFFFFF
+    return [(crc &gt;&gt; (7 * i)) &amp; 0x7F for i in range(5)]
+
+
+def build_ips_master_eq_mid2_packet(gain_db: int, slot_pset: int = 91) -&gt; bytes:
+    &quot;&quot;&quot;
+    Build a real IPS SysEx frame adjusting Master EQ Mid2 gain (2.5 kHz) in Edit RAM.
+    Hardware guardrail blocks any write attempt targeting factory baseline slot 0-0 (slot_pset == 0).
+    &quot;&quot;&quot;
+    if slot_pset == 0:
+        raise ValueError(&quot;Hardware guardrail violation: slot 0-0 (factory baseline) is read-only.&quot;)
+    if not (-12 &lt;= gain_db &lt;= 12):
+        raise ValueError(&quot;Master EQ gain outside physical DSP range (-12..+12 dB).&quot;)
+
+    encoded_val = (64 + gain_db) &amp; 0x7F
+    pset_lsb, pset_msb = slot_pset &amp; 0x7F, (slot_pset &gt;&gt; 7) &amp; 0x7F
+    prm_lsb, prm_msb = 0x56, 0x00  # Master EQ Mid2 Gain offset in CAT_PATCH
+
+    frame = [
+        0xF0,
+        CASIO_ID,
+        PX5S_MODEL[0],
+        PX5S_MODEL[1],
+        0x7F,           # Broadcast Device ID
+        ACT_IPS,
+        0x01,           # User/Edit RAM bank
+        pset_lsb,
+        pset_msb,
+        CAT_PATCH,
+        0x00, 0x00, 0x00, 0x00,  # Block address (blk3..blk0)
+        prm_lsb,
+        prm_msb,
+        0x00, 0x00,     # Array index (idx=0)
+        0x00, 0x00,     # Length = 1 element (len - 1 = 0)
+        encoded_val,
+        0xF7,
+    ]
+    return bytes(frame)
+
+
+# ---------------------------------------------------------------------------
+# 2. Perceptual Fuzzy Inference and Layer Parsimony Controller (Occam&#x27;s Razor)
+# ---------------------------------------------------------------------------
+
+def trapmf(x: float, a: float, b: float, c: float, d: float) -&gt; float:
+    &quot;&quot;&quot;Trapezoidal membership function mu(x; a, b, c, d) bounded to [0.0, 1.0].&quot;&quot;&quot;
+    if b &lt;= x &lt;= c:
+        return 1.0
+    if x &lt; b:
+        if a == b or x &lt;= a:
+            return 1.0 if a == b else 0.0
+        return max(0.0, min(1.0, (x - a) / float(b - a)))
+    if c == d or x &gt;= d:
+        return 1.0 if c == d else 0.0
+    return max(0.0, min(1.0, (d - x) / float(d - c)))
+
+
+def cosine_plateau_similarity(abs_error_db: float, deadband_db: float, ceiling_db: float) -&gt; float:
+    &quot;&quot;&quot;
+    Return mu = 1.0 inside the perceptual deadband (Just Noticeable Difference),
+    preventing the optimizer from chasing YouTube audio codec artifacts.
+    &quot;&quot;&quot;
+    delta = abs(abs_error_db)
+    if delta &lt;= deadband_db:
+        return 1.0
+    if delta &gt;= ceiling_db:
+        return 0.0
+    norm = (delta - deadband_db) / float(ceiling_db - deadband_db)
+    return round(0.5 * (1.0 + math.cos(math.pi * norm)), 4)
+
+
+def evaluate_fuzzy_convergence(
+    band_deltas_db: dict[str, float],
+    profile: PianoSynthesisProfile,
+) -&gt; dict[str, object]:
+    &quot;&quot;&quot;
+    Evaluate the Pareto optimum across three competing fuzzy memberships:
+    1. mu_character: perceptual spectral proximity to the target keyboard matrix;
+    2. mu_naturalness: internal DSP health (penalizes EQ swings &gt; +-4.5 dB);
+    3. mu_parsimony: phase purity (penalizes redundant multi-zone layers).
+    &quot;&quot;&quot;
+    band_weights = {
+        &quot;low_body_100_200hz&quot;: (0.26, 1.8, 8.0),
+        &quot;wood_clarity_200_400hz&quot;: (0.24, 1.6, 7.5),
+        &quot;hammer_presence_1200_3200hz&quot;: (0.28, 1.8, 8.0),
+        &quot;harmonic_air_3200_6500hz&quot;: (0.22, 2.2, 9.0),
+    }
+    mu_character = 0.0
+    for band_key, (weight, tol_core, tol_max) in band_weights.items():
+        sim = cosine_plateau_similarity(band_deltas_db[band_key], tol_core, tol_max)
+        mu_character += weight * sim
+    mu_character = round(mu_character, 3)
+
+    abs_gains = [abs(g) for g in profile.eq_gains_db]
+    max_eq = float(max(abs_gains))
+    mean_eq = sum(abs_gains) / 4.0
+    mu_eq = 0.7 * trapmf(max_eq, 0.0, 0.0, 4.5, 11.0) + 0.3 * trapmf(mean_eq, 0.0, 0.0, 3.0, 8.0)
+    mu_cut = trapmf(float(abs(profile.cutoff_offset_midi - 64)), 0.0, 0.0, 10.0, 24.0)
+    mu_naturalness = round(0.65 * mu_eq + 0.35 * mu_cut, 3)
+
+    mu_parsimony = 0.96
+    pruning_notes: list[str] = []
+    active_degrees = sum(1 for g in abs_gains if g &gt; 0)
+    if profile.zone2_body_enabled and profile.zone2_volume &gt; 0:
+        active_degrees += 1
+        if band_deltas_db[&quot;wood_clarity_200_400hz&quot;] &lt; -2.5:
+            mu_parsimony -= 0.18
+            pruning_notes.append(&quot;Disable Zone 2: excess energy in 200-400 Hz.&quot;)
+    if profile.zone3_bright_enabled and profile.zone3_volume &gt; 0:
+        active_degrees += 1
+        if band_deltas_db[&quot;harmonic_air_3200_6500hz&quot;] &lt; -2.2:
+            mu_parsimony -= 0.18
+            pruning_notes.append(&quot;Disable Zone 3: excess upper brightness degrading phase.&quot;)
+
+    mu_parsimony = round(max(0.35, mu_parsimony - 0.02 * active_degrees), 3)
+    pareto_score = round(
+        (mu_character ** 0.60) * (mu_naturalness ** 0.25) * (mu_parsimony ** 0.15),
+        3,
+    )
+
+    if mu_character &gt;= 0.80 and mu_naturalness &gt;= 0.80 and not pruning_notes:
+        decision = &quot;STOP_OPTIMAL_MATCH&quot;
+    elif mu_character &gt;= 0.68 and mu_naturalness &lt; 0.72:
+        decision = &quot;STOP_HARDWARE_CEILING&quot;
+    elif pruning_notes and mu_character &gt;= 0.72:
+        decision = &quot;PRUNE_UNNECESSARY_VARIABLES&quot;
+    else:
+        decision = &quot;CONTINUE_PARSIMONIOUS_TWEAK&quot;
+
+    return {
+        &quot;profile&quot;: profile.name,
+        &quot;decision&quot;: decision,
+        &quot;mu_character&quot;: mu_character,
+        &quot;mu_naturalness&quot;: mu_naturalness,
+        &quot;mu_parsimony&quot;: mu_parsimony,
+        &quot;pareto_score&quot;: pareto_score,
+        &quot;pruning_notes&quot;: pruning_notes,
+    }
+
+
+def main() -&gt; int:
+    scenarios = [
+        (
+            PianoSynthesisProfile(
+                name=&quot;1. Baseline 0-0 (Single Zone, Factory)&quot;,
+                eq_gains_db=(0, 0, 0, 0),
+                cutoff_offset_midi=64,
+                zone2_body_enabled=False,
+                zone2_volume=0,
+                zone3_bright_enabled=False,
+                zone3_volume=0,
+            ),
+            {
+                &quot;low_body_100_200hz&quot;: +4.8,
+                &quot;wood_clarity_200_400hz&quot;: -3.2,
+                &quot;hammer_presence_1200_3200hz&quot;: +2.9,
+                &quot;harmonic_air_3200_6500hz&quot;: +5.1,
+            },
+        ),
+        (
+            PianoSynthesisProfile(
+                name=&quot;2. Naive RMSE Fit (Extreme EQ / Comb Filtering)&quot;,
+                eq_gains_db=(+8, -7, +6, +7),
+                cutoff_offset_midi=82,
+                zone2_body_enabled=True,
+                zone2_volume=75,
+                zone3_bright_enabled=True,
+                zone3_volume=80,
+            ),
+            {
+                &quot;low_body_100_200hz&quot;: +0.6,
+                &quot;wood_clarity_200_400hz&quot;: -0.8,
+                &quot;hammer_presence_1200_3200hz&quot;: -1.1,
+                &quot;harmonic_air_3200_6500hz&quot;: -2.9,
+            },
+        ),
+        (
+            PianoSynthesisProfile(
+                name=&quot;3. Calibrated Profile (Slot 9-1 CFX 3-Zones)&quot;,
+                eq_gains_db=(+2, -3, +2, +2),
+                cutoff_offset_midi=70,
+                zone2_body_enabled=True,
+                zone2_volume=46,
+                zone3_bright_enabled=True,
+                zone3_volume=42,
+            ),
+            {
+                &quot;low_body_100_200hz&quot;: +1.1,
+                &quot;wood_clarity_200_400hz&quot;: -0.9,
+                &quot;hammer_presence_1200_3200hz&quot;: +1.2,
+                &quot;harmonic_air_3200_6500hz&quot;: +1.4,
+            },
+        ),
+    ]
+
+    print(&quot;=== Closed-Loop Hardware Simulation (PX-5S -&gt; Yamaha YC88 CFX Matrix) ===&quot;)
+    for profile, deltas in scenarios:
+        res = evaluate_fuzzy_convergence(deltas, profile)
+        print(
+            f&quot;\n[{res[&#x27;profile&#x27;]}]\n&quot;
+            f&quot;  Fuzzy Decision : {res[&#x27;decision&#x27;]}\n&quot;
+            f&quot;  Memberships    : mu_character={res[&#x27;mu_character&#x27;]:.3f} | &quot;
+            f&quot;mu_naturalness={res[&#x27;mu_naturalness&#x27;]:.3f} | &quot;
+            f&quot;mu_parsimony={res[&#x27;mu_parsimony&#x27;]:.3f} -&gt; Pareto={res[&#x27;pareto_score&#x27;]:.3f}&quot;
+        )
+        if res[&quot;pruning_notes&quot;]:
+            print(f&quot;  Pruning        : {&#x27;, &#x27;.join(res[&#x27;pruning_notes&#x27;])}&quot;)
+
+    sysex_packet = build_ips_master_eq_mid2_packet(gain_db=+2, slot_pset=91)
+    crc_demo = compute_sysex_crc32_5bytes(sysex_packet[1:-1])
+    packed_demo = pack_7bit_midi_bytes(b&quot;ZPFF&quot;)
+    print(f&quot;\nIPS SysEx Frame (Slot 9-1, Mid2 +2dB) : {sysex_packet.hex(&#x27; &#x27;).upper()}&quot;)
+    print(f&quot;7-bit MIDI &#x27;ZPFF&#x27; Header              : {packed_demo}&quot;)
+    print(f&quot;IEEE 802.3 CRC32 (5x 7-bit words)     : {crc_demo}&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre></div></details>
+      <div class="doc-footer-meta">
+        <div>Engenharia de IA &middot; Nota de bancada &amp; Lab &middot; Sênior / Staff</div>
+        <div class="doc-tags"><span class="doc-tag">#dsp-acustica</span><span class="doc-tag">#engenharia-reversa</span><span class="doc-tag">#guardrails-as-code</span><span class="doc-tag">#hardware-in-the-loop</span><span class="doc-tag">#logica-fuzzy</span><span class="doc-tag">#protocolos-binarios</span><span class="doc-tag">#python</span></div>
+      </div>
+      <section class="related-block"><h2>Conexões neste acervo</h2><ul><li>Base conceitual: <a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">Da Biblioteconomia aos Agentes de IA: Arquitetando um Segundo Cérebro Editorial Git-Native com Guardrails-as-Code</a></li><li>Base conceitual: <a href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams</a></li></ul></section>
+    </article>
+    <aside class="doc-toc" aria-label="Neste texto"><p class="toc-title">Neste texto</p><ul class="toc-list"><li class="toc-h2"><a href="#1-o-problema-de-bancada">1. O problema de bancada</a></li><li class="toc-h2"><a href="#2-onde-o-caminho-obvio-falha">2. Onde o caminho óbvio falha</a></li><li class="toc-h2"><a href="#3-como-fechei-a-malha">3. Como fechei a malha</a></li><li class="toc-h2"><a href="#4-controle-fuzzy-e-parcimonia-de-camadas">4. Controle fuzzy e parcimônia de camadas</a></li><li class="toc-h2"><a href="#5-o-que-fica-para-outros-projetos">5. O que fica para outros projetos</a></li><li class="toc-h2"><a href="#codigo-verificavel">Script completo (./lab/)</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Site estático, sem cookies.</span>
+      <div class="footer-links">
+        <a href="/labs/">Laboratório</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

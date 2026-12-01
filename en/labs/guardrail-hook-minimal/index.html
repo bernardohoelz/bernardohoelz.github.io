@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minimal PreToolUse Hook Blueprint for Guardrails-as-Code – Bernardo Hoelz</title>
+  <meta name="description" content="Pure Python reference implementation (~75 lines) that intercepts PreToolUse JSON payloads over stdin and blocks compound shell commands or leaked credentials…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/en/labs/guardrail-hook-minimal/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/labs/guardrail-hook-minimal/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/labs/guardrail-hook-minimal/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/labs/guardrail-hook-minimal/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/en/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="Minimal PreToolUse Hook Blueprint for Guardrails-as-Code – Bernardo Hoelz">
+  <meta property="og:description" content="Pure Python reference implementation (~75 lines) that intercepts PreToolUse JSON payloads over stdin and blocks compound shell commands or leaked credentials…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/en/labs/guardrail-hook-minimal/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/guardrail-hook-minimal-en-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Minimal PreToolUse Hook Blueprint for Guardrails-as-Code – Bernardo Hoelz">
+  <meta name="twitter:description" content="Pure Python reference implementation (~75 lines) that intercepts PreToolUse JSON payloads over stdin and blocks compound shell commands or leaked credentials…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/guardrail-hook-minimal-en-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/en/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/en/articles/">Articles</a>
+        <a href="/en/labs/" aria-current="page">Lab</a>
+        <a href="/en/about/">About</a>
+        <div class="lang-switch" role="group" aria-label="Select language"><a href="/labs/guardrail-hook-minimal/" lang="pt-BR">PT</a><a href="/en/labs/guardrail-hook-minimal/" lang="en" class="is-active" aria-current="true">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/labs/">Lab</a></div>
+    <h1>Minimal PreToolUse Hook Blueprint for Guardrails-as-Code</h1>
+    <div class="meta"><span>AI Agents</span><span class="badge-lab">Executable blueprint</span></div>
+    <div class="bluf-note">
+      <div class="bluf-kicker">Summary &amp; core thesis</div>
+      <p>Pure Python reference implementation (~75 lines) that intercepts PreToolUse JSON payloads over stdin and blocks compound shell commands or leaked credentials in under 10ms.</p>
+      <p>Deterministic lifecycle enforcement for CLI agents requires zero heavy frameworks: a few dozen lines of Python stdlib enforce hard security invariants before any tool touches disk or shell.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <p>This shared blueprint provides a minimal, self-contained reference implementation of <abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code for AI Agents</abbr> for command-line AI agents. The script <span class="repo-ref" title="Internal source repository reference">minimal_hook.py</span> reads incoming <code>PreToolUse</code> payloads from <code>stdin</code>, evaluates tool arguments in under 10ms using only the Python standard library, and returns a deterministic <code>allow</code> or <code>deny</code> JSON decision with actionable remediation guidance.</p>
+<h2 id="what-is-included">What is included<a class="heading-anchor" href="#what-is-included" aria-label="#">#</a></h2>
+<ul><li><strong><code>minimal_hook.py</code></strong>: Zero-dependency Python 3 script that blocks unsafe shell chaining operators (<code>&amp;&amp;</code>, <code>;</code>, <code>|</code>) in Git commands and scans file writes against credential prefixes or private keys.</li><li><strong>Built-in benchmark mode (<code>--demo</code>)</strong>: Runs synthetic agent tool-call payloads and prints both the policy decision and execution latency in milliseconds.</li></ul>
+<h2 id="explicit-non-goals">Explicit non-goals<a class="heading-anchor" href="#explicit-non-goals" aria-label="#">#</a></h2>
+<ul><li><strong>Full editorial governance engine</strong>: Production taxonomy, anonymization, and folder-boundary checks for this repository live in <span class="repo-ref" title="Internal source repository reference"><code>.agents/hooks/guardrail_engine.py</code></span>.</li><li><strong>Probabilistic LLM-as-a-Judge checks</strong>: Synchronous <code>PreToolUse</code> hooks must stay sub-10ms and never make network calls.</li></ul>
+<h2 id="run-locally">Run locally<a class="heading-anchor" href="#run-locally" aria-label="#">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-bash">python3 labs/guardrail-hook-minimal/minimal_hook.py --demo</code></pre></div>
+      <h3 id="minimalhook-py"><code>minimal_hook.py</code></h3><div class="code-block"><div class="code-header"><span class="code-lang">minimal_hook.py</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-py">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Minimal Guardrails-as-Code Blueprint (Sub-10ms PreToolUse Hook).
+Reads a tool-call JSON payload from stdin and returns an &#x27;allow&#x27; or &#x27;deny&#x27; decision.
+&quot;&quot;&quot;
+
+import json
+import re
+import sys
+import time
+
+# Regular expression to detect shell chaining operators in Git commands
+COMPOUND_SHELL_PATTERN = re.compile(r&quot;(?:&amp;&amp;|;|\|\||\||`|\$\()&quot;)
+
+# Token prefixes assembled dynamically to avoid tripping static secret scanners
+SECRET_PREFIXES = (
+    &quot;gh&quot; + &quot;p_&quot;,
+    &quot;AI&quot; + &quot;za&quot;,
+    &quot;AK&quot; + &quot;IA&quot;,
+    &quot;-----BEGIN &quot; + &quot;PRIVATE KEY-----&quot;,
+)
+
+
+def evaluate_tool_call(event: dict) -&gt; dict:
+    &quot;&quot;&quot;Deterministically inspect the incoming PreToolUse payload from the agent.&quot;&quot;&quot;
+    tool_name = str(event.get(&quot;tool_name&quot;, &quot;&quot;)).lower()
+    tool_input = event.get(&quot;tool_input&quot;) or {}
+
+    # Rule 1: Block compound shell operators in Git commands
+    if tool_name in (&quot;run_command&quot;, &quot;bash&quot;, &quot;shell&quot;):
+        command = str(tool_input.get(&quot;command&quot;) or tool_input.get(&quot;CommandLine&quot;) or &quot;&quot;).strip()
+        if command.startswith(&quot;git &quot;) and COMPOUND_SHELL_PATTERN.search(command):
+            return {
+                &quot;decision&quot;: &quot;deny&quot;,
+                &quot;rule_id&quot;: &quot;git-no-compound-shell&quot;,
+                &quot;reason&quot;: (
+                    &quot;BLOCKED: Compound Git commands (&amp;&amp;, ;, |) undermine auditability. &quot;
+                    &quot;Remediation: Run a single atomic Git command per tool call.&quot;
+                ),
+            }
+
+    # Rule 2: Block credentials or private keys before writing to disk
+    if tool_name in (&quot;write_file&quot;, &quot;edit_file&quot;):
+        content = str(tool_input.get(&quot;content&quot;) or tool_input.get(&quot;Content&quot;) or &quot;&quot;)
+        for prefix in SECRET_PREFIXES:
+            if prefix in content:
+                return {
+                    &quot;decision&quot;: &quot;deny&quot;,
+                    &quot;rule_id&quot;: &quot;privacy-no-secrets&quot;,
+                    &quot;reason&quot;: (
+                        &quot;BLOCKED: Credential prefix or private key detected in file content. &quot;
+                        &quot;Remediation: Remove the secret and use environment variables instead.&quot;
+                    ),
+                }
+
+    return {&quot;decision&quot;: &quot;allow&quot;, &quot;rule_id&quot;: &quot;default-pass&quot;, &quot;reason&quot;: &quot;All invariants satisfied.&quot;}
+
+
+def run_demo() -&gt; int:
+    &quot;&quot;&quot;Execute synthetic test cases while measuring interceptor latency.&quot;&quot;&quot;
+    sample_events = [
+        {&quot;tool_name&quot;: &quot;run_command&quot;, &quot;tool_input&quot;: {&quot;command&quot;: &quot;git status&quot;}},
+        {&quot;tool_name&quot;: &quot;run_command&quot;, &quot;tool_input&quot;: {&quot;command&quot;: &quot;git add . &amp;&amp; git commit -m &#x27;wip&#x27;&quot;}},
+    ]
+    for sample in sample_events:
+        start = time.perf_counter()
+        response = evaluate_tool_call(sample)
+        latency_ms = (time.perf_counter() - start) * 1000
+        response[&quot;latency_ms&quot;] = round(latency_ms, 3)
+        print(json.dumps(response, ensure_ascii=False))
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    if &quot;--demo&quot; in sys.argv:
+        sys.exit(run_demo())
+    raw_stdin = sys.stdin.read().strip()
+    payload = json.loads(raw_stdin) if raw_stdin else {}
+    print(json.dumps(evaluate_tool_call(payload), ensure_ascii=False))
+</code></pre></div>
+      <section class="related-block"><h2>Where this blueprint is used</h2><ul><li>Demonstrated in: <a href="/en/articles/001-git-native-editorial-second-brain-guardrails/">From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code</a></li></ul></section>
+    </article>
+    <aside class="doc-toc" aria-label="In this blueprint"><p class="toc-title">In this blueprint</p><ul class="toc-list"><li class="toc-h2"><a href="#what-is-included">What is included</a></li><li class="toc-h2"><a href="#explicit-non-goals">Explicit non-goals</a></li><li class="toc-h2"><a href="#run-locally">Run locally</a></li><li class="toc-h3"><a href="#minimalhook-py">minimal_hook.py</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Static site, zero cookies.</span>
+      <div class="footer-links">
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

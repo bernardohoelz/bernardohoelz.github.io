@@ -8,6 +8,9 @@
   <meta name="author" content="Bernardo Hoelz">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="canonical" href="https://bernardohoelz.com.br/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/">
   <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/rss.xml">
   <meta property="og:site_name" content="Bernardo Hoelz">
   <meta property="og:title" content="Bernardo Hoelz – Arquitetura de sistemas, cloud e plataformas">
@@ -26,18 +29,20 @@
 </head>
 <body>
   
+  
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand-name" href="/">Bernardo Hoelz</a>
       <nav class="site-nav" aria-label="Navegação principal">
         <a href="/artigos/">Artigos</a>
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/sobre/">Sobre</a>
+        <div class="lang-switch" role="group" aria-label="Selecionar idioma"><a href="/" lang="pt-BR" class="is-active" aria-current="true">PT</a><a href="/en/" lang="en">EN</a></div>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       </nav>
     </div>
   </header>
-  <main class="wrap home-layout">
+    <main class="wrap home-layout">
   <aside class="home-intro">
     <div class="avatar" aria-hidden="true">BH</div>
     <h1>Decisões de arquitetura, com os trade-offs à mostra.</h1>
@@ -45,20 +50,25 @@
     <div class="inline-links">
       <a href="https://www.linkedin.com/in/bernardo-hoelz-4a54a136/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/labs/">Laboratório</a>
       <a href="/sobre/">Sobre</a>
       <a href="/rss.xml">RSS</a>
     </div>
   </aside>
 
-  <section aria-label="Artigos">
-    <ul class="articles-feed"><li><a class="cover" href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">A alucinação não é da IA, é sua</a></h2><p>Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>8 min</span></div></div></li><li><a class="cover" href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">Um segundo cérebro para escrever, com lógica de biblioteca</a></h2><p>Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>10 min</span></div></div></li></ul><p class="feed-note">Novos textos saem primeiro aqui, e depois no LinkedIn.</p>
-  </section>
+  <div>
+    <section aria-label="Artigos">
+      <ul class="articles-feed"><li data-item-pillar="lideranca-e-comunidade"><a class="cover" href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">A alucinação não é da IA, é sua</a></h2><p>Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>8 min</span></div></div></li><li data-item-pillar="agentes-e-orquestracao"><a class="cover" href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">Um segundo cérebro para escrever, com lógica de biblioteca</a></h2><p>Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>10 min</span></div></div></li></ul>
+      <p class="feed-note">Novos artigos saem primeiro aqui, e depois no LinkedIn.</p>
+    </section>
+    <section class="home-labs-showcase" aria-label="Laboratório &amp; notas de bancada"><div class="home-labs-head"><h2>Laboratório &amp; notas de bancada</h2><a class="home-labs-all" href="/labs/">Ver todos (5) →</a></div><p class="home-labs-lead">Engenharia reversa, protocolos binários, redes embarcadas e DSP assistidos por IA — exclusivos deste site.</p><ul class="home-labs-list"><li class="home-labs-item"><div class="meta"><span class="badge-lab">Série · 4 partes</span><span>~17 min no total</span></div><h3><a href="/labs/004-forense-firmware-sm4250-treble-uid1000/">Engenharia Automotiva com IA</a></h3><p>Como a análise estática de pacotes OTA com agentes de IA evitou o brick de uma central automotiva Qualcomm SM4250 e permitiu desbloqueá-la via UID 1000…</p><div class="series-parts-inline"><a href="/labs/004-forense-firmware-sm4250-treble-uid1000/">Parte 1: Forense de firmware em central SM4250</a> &middot; <a href="/labs/005-reversa-binarios-audio-radio-fm-mcu/">Parte 2: Engenharia reversa nos binários de áudio</a> &middot; <a href="/labs/006-mensageria-rede-can-broker-elm327-isotp/">Parte 3: Padrões de mensageria na rede CAN</a> &middot; <a href="/labs/007-openwrt-duplo-wisp-uci-dnat-ia/">Parte 4: Reconfigurando um roteador OpenWrt com IA</a></div></li><li class="home-labs-item"><div class="meta"><span class="badge-lab">Nota de bancada</span><span>5 min</span></div><h3><a href="/labs/003-calibracao-acustica-px5s-midi-sysex-fuzzy/">Calibrando um Casio PX-5S em malha fechada</a></h3><p>Como usei agentes de IA, captura de áudio em 48 kHz e lógica fuzzy para aproximar no Casio PX-5S os timbres do Yamaha YC88, Nord Stage 4, Kawai ES920 e…</p></li></ul></section>
+  </div>
 </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>&copy; 2026 Bernardo Hoelz. Site estático, sem cookies.</span>
       <div class="footer-links">
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>

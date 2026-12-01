@@ -8,6 +8,9 @@
   <meta name="author" content="Bernardo Hoelz">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="canonical" href="https://bernardohoelz.com.br/artigos/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/artigos/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/articles/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/artigos/">
   <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/rss.xml">
   <meta property="og:site_name" content="Bernardo Hoelz">
   <meta property="og:title" content="Artigos – Bernardo Hoelz">
@@ -26,30 +29,31 @@
 </head>
 <body>
   
+  
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand-name" href="/">Bernardo Hoelz</a>
       <nav class="site-nav" aria-label="Navegação principal">
         <a href="/artigos/" aria-current="page">Artigos</a>
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/sobre/">Sobre</a>
+        <div class="lang-switch" role="group" aria-label="Selecionar idioma"><a href="/artigos/" lang="pt-BR" class="is-active" aria-current="true">PT</a><a href="/en/articles/" lang="en">EN</a></div>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       </nav>
     </div>
   </header>
-  <main class="wrap page-shell">
+    <main class="wrap page-shell">
   <header class="page-intro">
     <h1>Artigos</h1>
     <p>Estudos de caso e decisões arquiteturais sobre sistemas, plataformas, nuvem e engenharia com IA.</p>
   </header>
-  
-  <ul id="all-articles" class="articles-feed"><li><a class="cover" href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">A alucinação não é da IA, é sua</a></h2><p>Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>8 min</span></div></div></li><li><a class="cover" href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">Um segundo cérebro para escrever, com lógica de biblioteca</a></h2><p>Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>10 min</span></div></div></li></ul>
+  <ul id="all-articles" class="articles-feed"><li data-item-pillar="lideranca-e-comunidade"><a class="cover" href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">A alucinação não é da IA, é sua</a></h2><p>Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>8 min</span></div></div></li><li data-item-pillar="agentes-e-orquestracao"><a class="cover" href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/" tabindex="-1" aria-hidden="true"><img src="/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia.webp" alt="" loading="lazy"></a><div><h2><a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">Um segundo cérebro para escrever, com lógica de biblioteca</a></h2><p>Como organizei meu acervo em Git e criei regras que o agente de IA não consegue contornar.</p><div class="meta"><time datetime="2026-11-29">29 nov 2026</time><span>10 min</span></div></div></li></ul>
 </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>&copy; 2026 Bernardo Hoelz. Site estático, sem cookies.</span>
       <div class="footer-links">
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>

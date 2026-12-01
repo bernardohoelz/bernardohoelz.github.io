@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code – Bernardo Hoelz</title>
+  <meta name="description" content="Architecture of a Git-Native repository combining Ranganathan&#x27;s Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/en/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code – Bernardo Hoelz">
+  <meta property="og:description" content="Architecture of a Git-Native repository combining Ranganathan&#x27;s Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia-en-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code – Bernardo Hoelz">
+  <meta name="twitter:description" content="Architecture of a Git-Native repository combining Ranganathan&#x27;s Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia-en-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code", "description": "Architecture of a Git-Native repository combining Ranganathan's Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic…", "inLanguage": "en", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/en/about/"}, "datePublished": "2026-11-29", "url": "https://bernardohoelz.com.br/en/articles/001-git-native-editorial-second-brain-guardrails/", "image": "https://bernardohoelz.com.br/assets/capas/001-segundo-cerebro-editorial-ia-biblioteconomia-en-og.png"}</script>
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/en/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/en/articles/" aria-current="page">Articles</a>
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/about/">About</a>
+        <div class="lang-switch" role="group" aria-label="Select language"><a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/" lang="pt-BR">PT</a><a href="/en/articles/001-git-native-editorial-second-brain-guardrails/" lang="en" class="is-active" aria-current="true">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/articles/">Articles</a></div>
+    <h1>From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code</h1>
+    <div class="meta"><time datetime="2026-11-29">November 29, 2026</time><span>9 min read</span><span>Part 1 of Agent Engineering in Practice</span></div>
+    
+    <div class="bluf-note">
+      <div class="bluf-kicker">Summary &amp; core thesis</div>
+      <p>Architecture of a Git-Native repository combining Ranganathan&#x27;s Faceted Classification, a statically compiled Knowledge Graph for LLMs, and deterministic Guardrails-as-Code (PreToolUse/PostToolUse) to sustain technical co-authoring without losing authorial voice or leaking proprietary context.</p>
+      <p>AI agents fail at long-term technical co-authoring for two structural reasons: lack of navigable semantic memory and probabilistic degradation of prompt instructions; solving both requires pairing library-science cataloging with deterministic code interceptors.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <h2 id="1-why-knowledge-repositories-break-under-agentic-co-authoring">1. Why Knowledge Repositories Break Under Agentic Co-Authoring<a class="heading-anchor" href="#1-why-knowledge-repositories-break-under-agentic-co-authoring" aria-label="#">#</a></h2>
+<p>Staff engineers, software architects, and technical leaders accumulate years of hard-won operational judgment across production incidents, distributed system designs, and architectural trade-offs. Turning that repertoire into a durable body of technical writing with AI agents as co-authors usually hits three structural failure modes:</p>
+<ol><li><strong>Folder Fragmentation and Broken Addressing</strong>: The initial instinct is to group drafts by workflow state (<code>/rascunhos</code>, <code>/revisao</code>, <code>/publicados</code>) or single topic (<code>/arquitetura</code>, <code>/ia</code>, <code>/carreira</code>). As soon as a piece moves from draft to published, <code>git mv</code> alters its physical path, breaking relative links and fracturing version history. Worse, an engineering study on autonomous agent governance spans architecture, AI, and technical leadership at the same time—forcing an arbitrary single-folder placement.</li><li><strong>Cross-Session Semantic Amnesia</strong>: Without a compact semantic index, every CLI agent session starts cold. Loading dozens of prior articles in full exhausts the token budget, while plain lexical search (<code>grep</code>) misses conceptual links whenever two articles analyze the same failure mode under different terminology.</li><li><strong>Context Rot, Lost in the Middle, and Instruction Dilution</strong>: Relying purely on natural-language system prompts (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, or <code>GEMINI.md</code>) to enforce corporate anonymization, prose discipline, and structural conventions breaks down once a session accumulates tens of thousands of tokens. As the context window fills, Transformer attention dilutes (<em>Instruction Dilution</em>) and rules buried mid-prompt suffer from the <em>Lost in the Middle</em> effect.</li></ol>
+<p>To eliminate these three failure modes without standing up proprietary cloud infrastructure, I architected this repository as a <strong>Git-Native Editorial Second Brain</strong> built on three foundations: <abbr class="concept-term" title="Applying Ranganathan&#x27;s faceted classification, controlled thesauri, and self-contained OAIS archival packages to organize code and documentation without fragile folder hierarchies.">Ranganathan&#x27;s Faceted Classification</abbr>, <abbr class="concept-term" title="Context engineering pattern structuring semantic concepts and episodic articles in Markdown compiled locally into a static JSON knowledge graph and Mermaid diagrams.">Git-Native LLM Wiki</abbr>, and <abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code</abbr>.</p>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. Library Science Archive; 2. Git-Native Compilation; 3. Deterministic Governance</desc>
+  <defs>
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+  <g>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Library Science Archive</text>
+    <rect x="32" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Concept Wiki</text>
+    <text x="46" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(wiki/conceitos/)</text>
+    <rect x="310" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Immutable Dossiers</text>
+    <text x="324" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(acervo/YYYY/NNN-slug/)</text>
+    <rect x="588" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Seeds and Labs</text>
+    <text x="602" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(sementes/ and labs/)</text>
+  </g>
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Git-Native Compilation</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Controlled Thesaurus</text>
+    <text x="46" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(catalogo/taxonomia.yaml)</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Graph Compiler</text>
+    <text x="324" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(tools/compilar_grafo.py)</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">JSON Graph + Mermaid Map</text>
+    <text x="602" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(catalogo/grafo.json)</text>
+  </g>
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Deterministic Governance</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Declarative Rules</text>
+    <text x="46" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(.agents/guardrails.yaml)</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Pre/PostToolUse Engine</text>
+    <text x="324" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(guardrail_engine.py)</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Continuous Audit</text>
+    <text x="602" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(tools/doctor.py)</text>
+  </g>
+</svg></figure>
+<hr>
+<h2 id="2-what-ranganathan-s-library-science-teaches-context-engineering">2. What Ranganathan&#x27;s Library Science Teaches Context Engineering<a class="heading-anchor" href="#2-what-ranganathan-s-library-science-teaches-context-engineering" aria-label="#">#</a></h2>
+<p>Long before modern computing, mathematician and librarian Ranganathan exposed the structural flaw of rigid hierarchical trees such as the Dewey Decimal Classification: technical knowledge is inherently multidimensional. His answer was <strong>Faceted Classification</strong> (<em>Colon Classification</em>)—indexing every work across orthogonal, independent facets rather than forcing it into a single tree branch.</p>
+<p>Applying Ranganathan&#x27;s theory and the OAIS (<em>Open Archival Information System</em>) archival model to LLM Context Engineering replaces brittle topic folders with three deterministic mechanisms:</p>
+<h3 id="2-1-immutable-accession-numbers-and-self-contained-archival-packages-acervo-yyyy-nnn-slug">2.1. Immutable Accession Numbers and Self-Contained Archival Packages (<code>acervo/YYYY/NNN-slug/</code>)<a class="heading-anchor" href="#2-1-immutable-accession-numbers-and-self-contained-archival-packages-acervo-yyyy-nnn-slug" aria-label="#">#</a></h3>
+<p>Every publication receives a permanent physical path keyed by year and sequential accession number (<code>acervo/2026/001-segundo-cerebro-editorial-ia-biblioteconomia/</code>). The folder never moves across lifecycle transitions. Instead of a loose Markdown file, the directory operates as a self-contained archival dossier:</p>
+<ul><li><code>index.md</code>: The canonical source article (<em>Single Source of Truth</em>) carrying its complete bibliographic record.</li><li><code>canais/</code>: Channel-specific adaptations (<code>linkedin-post.md</code>, <code>linkedin-carrossel.md</code>, <code>linkedin-artigo.md</code>).</li><li><code>assets/</code>: Versioned Mermaid diagrams treated as code.</li><li><code>lab/</code>: Executable source code specific to that publication.</li></ul>
+<h3 id="2-2-multidimensional-facets-in-yaml-frontmatter">2.2. Multidimensional Facets in YAML Frontmatter<a class="heading-anchor" href="#2-2-multidimensional-facets-in-yaml-frontmatter" aria-label="#">#</a></h3>
+<p>Rather than encoding mutable state into directory paths, each document declares orthogonal facets in its YAML header:</p>
+<ul><li><strong>Pillar Facet (<code>pillar</code>)</strong>: The primary domain axis (<code>arquitetura-e-design</code>, <code>agentes-e-orquestracao</code>, <code>engenharia-ia-aplicada</code>, <code>lideranca-e-comunidade</code>).</li><li><strong>Lifecycle Facet (<code>status</code>)</strong>: The editorial state (<code>seed</code>, <code>draft</code>, <code>review</code>, <code>ready</code>, <code>published</code>, <code>evergreen</code>).</li><li><strong>Format Facet (<code>content_type</code>)</strong>: The structural pattern (<code>architecture-deep-dive</code>, <code>case-study</code>, <code>tutorial-lab</code>, <code>insight-opinion</code>, <code>framework-guide</code>).</li><li><strong>Depth Facet (<code>audience_level</code>)</strong>: The target technical altitude (<code>foundational</code>, <code>practitioner</code>, <code>senior</code>, <code>executive</code>).</li></ul>
+<h3 id="2-3-authority-control-via-controlled-thesaurus-catalogo-taxonomia-yaml">2.3. Authority Control via Controlled Thesaurus (<code>catalogo/taxonomia.yaml</code>)<a class="heading-anchor" href="#2-3-authority-control-via-controlled-thesaurus-catalogo-taxonomia-yaml" aria-label="#">#</a></h3>
+<p>In library science, an authority file prevents synonym drift—stopping one article from tagging <code>llm-agents</code>, another <code>agentes-ia</code>, and a third <code>agentic-systems</code>. The file <span class="repo-ref" title="Internal source repository reference"><code>catalogo/taxonomia.yaml</code></span> serves as the single controlled vocabulary, validated at write time by the guardrail engine.</p>
+<div class="table-wrap"><table><thead><tr><th class="align-left">Dimension</th><th class="align-left">Folder-Driven Hierarchy (<code>/rascunhos</code>, <code>/ia</code>)</th><th class="align-left">Faceted Archival Architecture (<code>YYYY/NNN-slug</code>)</th></tr></thead><tbody><tr><td class="align-left"><strong>Link Stability</strong></td><td class="align-left">Relative references break on every status transition.</td><td class="align-left">Physical path remains immutable from seed to publication.</td></tr><tr><td class="align-left"><strong>Topic Classification</strong></td><td class="align-left">Constrained to a single parent directory per file.</td><td class="align-left">Multidimensional facets validated against a controlled thesaurus.</td></tr><tr><td class="align-left"><strong>LLM Agent Consumption</strong></td><td class="align-left">Requires blind directory crawls and heuristic context inference.</td><td class="align-left">Direct ingestion of structured records with <code>tldr</code> and <code>key_thesis</code>.</td></tr></tbody></table></div>
+<hr>
+<h2 id="3-a-git-native-knowledge-graph-without-cloud-infrastructure">3. A Git-Native Knowledge Graph Without Cloud Infrastructure<a class="heading-anchor" href="#3-a-git-native-knowledge-graph-without-cloud-infrastructure" aria-label="#">#</a></h2>
+<p>A frequent mistake when building an AI-assisted &quot;Second Brain&quot; is provisioning managed vector databases (VectorDBs) or cloud graph engines too early. For an authorial archive spanning tens to a few thousand technical documents, external databases add operational overhead, opaque retrieval rankings, and vendor lock-in without outperforming a well-cataloged static architecture.</p>
+<p>Building on the <em>LLM Wiki</em> pattern (highlighted in Karpathy&#x27;s discussions on agent-maintained knowledge bases), the repository partitions memory across three layers:</p>
+<ol><li><strong>Timeless Semantic Memory (<span class="repo-ref" title="Internal source repository reference"><code>wiki/conceitos/</code></span>)</strong>: Compact concept notes capturing the architectural definition, core thesis, and operational trade-offs of recurring ideas (such as <abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code</abbr> or <abbr class="concept-term" title="Context engineering pattern structuring semantic concepts and episodic articles in Markdown compiled locally into a static JSON knowledge graph and Mermaid diagrams.">Git-Native LLM Wiki</abbr>).</li><li><strong>Episodic and Experimental Memory (<code>acervo/</code>, <code>sementes/</code>, <code>labs/</code>)</strong>: Full articles, Zettelkasten seed notes, and executable labs that explicitly declare which concepts they apply or extend via YAML <code>relations</code> edges and <code>[[...]]</code> wikilinks.</li><li><strong>Compiled Graph Index (<code>catalogo/grafo.json</code> and <code>catalogo/MAPA_MENTAL.md</code>)</strong>: The compiler <span class="repo-ref" title="Internal source repository reference"><code>tools/compilar_grafo.py</code></span> parses all YAML headers and Markdown bodies, builds forward adjacency lists, and computes <strong>bidirectional backlinks</strong> alongside <strong>orphan concepts</strong> (Wiki concepts that lack a dedicated publication in the archive).</li></ol>
+<p>In this article&#x27;s companion lab (<span class="repo-ref" title="Internal source repository reference"><code>./lab/mini_grafo_compiler.py</code></span>), we isolate the core indexing algorithm in pure Python:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-python">def build_bidirectional_index(notes: list[dict]) -&gt; dict:
+    &quot;&quot;&quot;Compute direct (outbound) and inverse (backlinks) adjacency lists.&quot;&quot;&quot;
+    adjacency = {note[&quot;id&quot;]: [] for note in notes}
+    backlinks = {note[&quot;id&quot;]: [] for note in notes}
+
+    for note in notes:
+        source_id = note[&quot;id&quot;]
+        for target_id in note.get(&quot;relations&quot;, {}).get(&quot;concepts&quot;, []):
+            adjacency[source_id].append(target_id)
+            backlinks.setdefault(target_id, []).append(source_id)
+
+    return {&quot;outbound&quot;: adjacency, &quot;backlinks&quot;: backlinks}</code></pre></div>
+<p>The payoff for Context Engineering is immediate: before drafting a single paragraph, an agent reads <code>catalogo/grafo.json</code> (a few kilobytes), loads every prior <code>key_thesis</code>, and identifies which existing concepts and labs to link—preserving intellectual coherence across years of writing.</p>
+<hr>
+<h2 id="4-guardrails-as-code-protecting-confidentiality-anonymization-and-authorial-voice">4. Guardrails-as-Code: Protecting Confidentiality, Anonymization, and Authorial Voice<a class="heading-anchor" href="#4-guardrails-as-code-protecting-confidentiality-anonymization-and-authorial-voice" aria-label="#">#</a></h2>
+<p>The most critical design boundary in this architecture separates <strong>cognitive guidance</strong> from <strong>deterministic governance</strong>. As captured in the seed note <span class="repo-ref" title="Internal source repository reference"><code>sementes/2026-11-17-guardrails-determinismo-vs-prompt.md</code></span>, natural-language prompt rules degrade probabilistically as an agent session grows longer.</p>
+<p>When publishing production architecture lessons to the open community, three classes of invariants cannot rely on probability:</p>
+<ol><li><strong>Corporate Confidentiality and Strict Anonymization (<code>privacy-no-corporate-leaks</code> and <code>privacy-no-personal-names</code>)</strong>: No case study may expose employer identifiers, internal domains, or personal names of colleagues, managers, or clients. Real people must always be abstracted into <strong>anonymous functional roles</strong> (<em>&quot;a senior platform engineer&quot;</em>, <em>&quot;the platform Tech Lead&quot;</em>, <em>&quot;executive leadership&quot;</em>).</li><li><strong>Authorial Voice and Zero AI Clichés (<code>editorial-no-ai-cliches</code>)</strong>: Uncurated LLM prose defaults to hollow rhetorical filler. Our catalog blocks synthetic phrases listed in <code>banned_ai_cliches</code>, enforcing a structural progression: <em>Real Problem -&gt; Conflicting Forces -&gt; Architectural Decision -&gt; Practical Lessons</em>.</li><li><strong>Structural Hygiene (<code>folder-readme-mandatory</code> and <code>naming-ascii-kebab-case</code>)</strong>: Every directory created in the repository must ship with a boundary <code>README.md</code> stating explicitly what belongs and what does not belong inside it, and every file path must use strict ASCII <code>kebab-case</code>.</li></ol>
+<p>To enforce these invariants without manual review bottlenecks, we implement <abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code</abbr> by wiring <span class="repo-ref" title="Internal source repository reference"><code>.agents/hooks.json</code></span> to <span class="repo-ref" title="Internal source repository reference"><code>.agents/hooks/guardrail_engine.py</code></span>. A minimal standalone blueprint of this interceptor is available in <a href="/en/labs/guardrail-hook-minimal/"><code>labs/guardrail-hook-minimal/minimal_hook.py</code></a>:</p>
+<ul><li><strong>Preventive Interception (<code>PreToolUse</code>, &lt; 30ms)</strong>: Before <code>write_file</code>, <code>edit_file</code>, or <code>run_command</code> touches the filesystem or shell, the engine inspects the JSON payload. If it detects a compound Git command (<code>&amp;&amp;</code>, <code>;</code>, <code>|</code>), an API secret, a blocked corporate identifier, or an unauthorized personal name, the call receives <code>decision: &quot;deny&quot;</code> paired with a deterministic remediation instruction.</li><li><strong>Corrective Auditing (<code>PostToolUse</code> and <code>tools/doctor.py</code>)</strong>: After every write, the engine validates the YAML frontmatter schema against <code>catalogo/taxonomia.yaml</code>, enforces the 3,000-character ceiling on LinkedIn posts, and verifies directory README contracts.</li></ul>
+<h3 id="4-1-trade-offs-boundary-conditions-and-when-not-to-use">4.1. Trade-offs, Boundary Conditions, and When NOT to Use<a class="heading-anchor" href="#4-1-trade-offs-boundary-conditions-and-when-not-to-use" aria-label="#">#</a></h3>
+<p>Running a Git-Native archive with a statically compiled graph and local hooks delivers zero-cost governance, but establishes clear engineering boundaries:</p>
+<ul><li><strong>Corpus Scale and Unstructured Media</strong>: Static compilation into <code>grafo.json</code> easily handles tens to a few thousand curated Markdown files. Enterprise corpora with hundreds of thousands of raw PDFs, audio transcripts, or unindexed logs require hybrid vector-and-lexical search infrastructure.</li><li><strong>Real-Time Multi-User Editing for Non-Technical Teams</strong>: A Git-first workflow assumes comfort with branches, diffs, and plain text. When non-technical editorial teams require simultaneous real-time collaboration on the same document, a traditional collaborative CMS avoids workflow friction.</li><li><strong>Strict Hook Latency Budget (<code>&lt; 30ms</code>)</strong>: Because <code>PreToolUse</code> runs synchronously on every tool invocation, it must never make network calls or invoke an external LLM judge. Heavy semantic evaluations belong in asynchronous verification passes.</li></ul>
+<hr>
+<h2 id="5-practical-lessons-and-reuse-guide">5. Practical Lessons and Reuse Guide<a class="heading-anchor" href="#5-practical-lessons-and-reuse-guide" aria-label="#">#</a></h2>
+<p>Architecting an agent-assisted editorial production environment yields five transferable rules for any software engineering organization:</p>
+<ol><li><strong>Decouple physical paths from mutable metadata</strong>: Never use directories to encode workflow states (<code>draft</code>, <code>review</code>, <code>published</code>). Assign immutable sequential identifiers and generate thematic views through compiled indexes (<code>CATALOGO.md</code>).</li><li><strong>Prefer deterministic Git compilation over premature cloud databases</strong>: Before standing up an external graph database for agent memory, test whether a pure-Python compiler projecting <code>YAML Frontmatter</code> into a versioned <code>grafo.json</code> solves 100% of your semantic navigation with zero latency and full <code>git diff</code> auditability.</li><li><strong>Treat prompts as heuristics and code as invariants</strong>: Use <code>AGENTS.md</code> and Skills to teach <em>how to structure arguments</em>, but use <code>PreToolUse</code> code hooks to enforce <em>what must never happen</em> (credential leaks, broken anonymization, or invalid directory trees).</li><li><strong>Return actionable remediation prompts to the agent loop</strong>: A guardrail that simply returns &quot;Error: operation blocked&quot; stalls the agent. Every rule in <code>.agents/guardrails.yaml</code> should instruct the exact transformation required so the agent self-corrects on the next turn.</li><li><strong>Enforce self-describing directory boundaries (<code>README.md</code>)</strong>: Requiring every folder to declare its inclusion and exclusion criteria guides both human reviewers and autonomous agents navigating the repository tree.</li></ol>
+      
+      <div class="doc-footer-meta">
+        <div>AI Agents &middot; Architecture deep-dive &middot; Senior / Staff</div>
+        <div class="doc-tags"><span class="doc-tag">#biblioteconomia-digital</span><span class="doc-tag">#context-engineering</span><span class="doc-tag">#docs-as-code</span><span class="doc-tag">#guardrails-as-code</span><span class="doc-tag">#knowledge-graph</span><span class="doc-tag">#wiki-llm</span></div>
+      </div>
+      <section class="related-block"><h2>Series: Agent Engineering in Practice</h2><ol><li><strong>Part 1 — From Library Science to AI Agents: Architecting a Git-Native Editorial Second Brain with Guardrails-as-Code</strong> (you are here)</li><li>Part 2 — <a href="/en/articles/002-human-hallucination-incremental-agent-leadership/">The Hallucination Isn&#x27;t the AI&#x27;s—It&#x27;s Yours: Incremental Agent Leadership in the Tiny Teams Era</a></li></ol></section><section class="related-block"><h2>Related in this archive</h2><ul><li>Related blueprint: <a href="/en/labs/guardrail-hook-minimal/">Minimal PreToolUse Hook Blueprint for Guardrails-as-Code</a></li></ul></section>
+    </article>
+    <aside class="doc-toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="toc-h2"><a href="#1-why-knowledge-repositories-break-under-agentic-co-authoring">1. Why Knowledge Repositories Break Under Agentic Co-Authoring</a></li><li class="toc-h2"><a href="#2-what-ranganathan-s-library-science-teaches-context-engineering">2. What Ranganathan&#x27;s Library Science Teaches Context Engineering</a></li><li class="toc-h3"><a href="#2-1-immutable-accession-numbers-and-self-contained-archival-packages-acervo-yyyy-nnn-slug">2.1. Immutable Accession Numbers and Self-Contained Archival Packages (acervo/YYYY/NNN-slug/)</a></li><li class="toc-h3"><a href="#2-2-multidimensional-facets-in-yaml-frontmatter">2.2. Multidimensional Facets in YAML Frontmatter</a></li><li class="toc-h3"><a href="#2-3-authority-control-via-controlled-thesaurus-catalogo-taxonomia-yaml">2.3. Authority Control via Controlled Thesaurus (catalogo/taxonomia.yaml)</a></li><li class="toc-h2"><a href="#3-a-git-native-knowledge-graph-without-cloud-infrastructure">3. A Git-Native Knowledge Graph Without Cloud Infrastructure</a></li><li class="toc-h2"><a href="#4-guardrails-as-code-protecting-confidentiality-anonymization-and-authorial-voice">4. Guardrails-as-Code: Protecting Confidentiality, Anonymization, and Authorial Voice</a></li><li class="toc-h3"><a href="#4-1-trade-offs-boundary-conditions-and-when-not-to-use">4.1. Trade-offs, Boundary Conditions, and When NOT to Use</a></li><li class="toc-h2"><a href="#5-practical-lessons-and-reuse-guide">5. Practical Lessons and Reuse Guide</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Static site, zero cookies.</span>
+      <div class="footer-links">
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

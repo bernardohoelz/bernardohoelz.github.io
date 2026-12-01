@@ -8,6 +8,9 @@
   <meta name="author" content="Bernardo Hoelz">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="canonical" href="https://bernardohoelz.com.br/sobre/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/sobre/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/about/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/sobre/">
   <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/rss.xml">
   <meta property="og:site_name" content="Bernardo Hoelz">
   <meta property="og:title" content="Sobre – Bernardo Hoelz">
@@ -26,30 +29,33 @@
 </head>
 <body>
   
+  
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand-name" href="/">Bernardo Hoelz</a>
       <nav class="site-nav" aria-label="Navegação principal">
         <a href="/artigos/">Artigos</a>
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/sobre/" aria-current="page">Sobre</a>
+        <div class="lang-switch" role="group" aria-label="Selecionar idioma"><a href="/sobre/" lang="pt-BR" class="is-active" aria-current="true">PT</a><a href="/en/about/" lang="en">EN</a></div>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       </nav>
     </div>
   </header>
-  <main class="wrap-narrow page-shell">
+    <main class="wrap-narrow page-shell">
   <header class="page-intro">
     <h1>Sobre</h1>
     <p>Engenheiro da computação e arquiteto de cloud e plataformas — escrevendo sobre o que aprendo projetando, governando e operando tecnologias.</p>
   </header>
   <article class="prose">
+    
     <h2>Trajetória</h2>
     <p>Sou formado em <strong>Engenharia da Computação pela PUC-Rio</strong> e trabalho no desenho, na governança e na operação de arquiteturas de cloud e plataformas.</p>
     <p>Meu repertório vem de contextos em que uma escolha de arquitetura aparece rápido na operação real: pesquisa e engenharia de TI em ambiente acadêmico, infraestrutura no mercado financeiro, operações aeroportuárias sob segurança regulada e disponibilidade contínua, e ambientes industriais que conectam o mundo digital ao operacional (IT/OT).</p>
     <p>No dia a dia de cloud e plataformas, concentro o trabalho em CCoE, fundação GCP (Landing Zone, IAM e segurança), automação modular via Terraform (IaC), FinOps e conectividade para operações distribuídas. Defendo <em>Architecture as Code</em>, documentação versionada com ADRs em Markdown e padronização por blueprints — e tenho levado essa mesma disciplina determinística também para a engenharia com agentes de IA.</p>
 
     <h2>Como este site funciona</h2>
-    <p>Publico aqui primeiro. Os textos também saem no <a href="https://www.linkedin.com/in/bernardo-hoelz-4a54a136/" target="_blank" rel="noopener noreferrer">LinkedIn</a>, mas este domínio guarda a versão canônica completa com diagramas e referências organizadas.</p>
+    <p>Divido este espaço em duas frentes complementares: em <a href="/artigos/">Artigos</a>, publico em primeira mão os textos sobre arquitetura corporativa, nuvem e sistemas agênticos que depois também ganham síntese no <a href="https://www.linkedin.com/in/bernardo-hoelz-4a54a136/" target="_blank" rel="noopener noreferrer">LinkedIn</a>; já em <a href="/labs/">Laboratório</a>, mantenho notas de bancada exclusivas do site sobre experimentos pessoais com engenharia reversa de protocolos, processamento digital de sinais e sistemas embarcados assistidos por IA.</p>
     <p>O site é 100% estático, compilado em Python puro a partir de um repositório Git privado sob governança determinística, servido sobre HTTPS com DNSSEC validado, sem cookies de rastreamento e sem anúncios.</p>
 
     <h2>Onde me encontrar</h2>
@@ -64,7 +70,7 @@
     <div class="wrap footer-inner">
       <span>&copy; 2026 Bernardo Hoelz. Site estático, sem cookies.</span>
       <div class="footer-links">
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>

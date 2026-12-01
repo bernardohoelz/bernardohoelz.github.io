@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock – Bernardo Hoelz</title>
+  <meta name="description" content="How AI-assisted static analysis of OTA firmware packages prevented bricking a Qualcomm SM4250 aftermarket Android head unit and unlocked system-level control…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/labs/004-forense-firmware-sm4250-treble-uid1000/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/labs/004-forense-firmware-sm4250-treble-uid1000/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/en/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock – Bernardo Hoelz">
+  <meta property="og:description" content="How AI-assisted static analysis of OTA firmware packages prevented bricking a Qualcomm SM4250 aftermarket Android head unit and unlocked system-level control…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/004-forense-firmware-sm4250-treble-uid1000-en-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock – Bernardo Hoelz">
+  <meta name="twitter:description" content="How AI-assisted static analysis of OTA firmware packages prevented bricking a Qualcomm SM4250 aftermarket Android head unit and unlocked system-level control…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/004-forense-firmware-sm4250-treble-uid1000-en-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock", "description": "How AI-assisted static analysis of OTA firmware packages prevented bricking a Qualcomm SM4250 aftermarket Android head unit and unlocked system-level control…", "inLanguage": "en", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/en/about/"}, "datePublished": "2026-12-01", "url": "https://bernardohoelz.com.br/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/", "image": "https://bernardohoelz.com.br/assets/capas/004-forense-firmware-sm4250-treble-uid1000-en-og.png"}</script>
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/en/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/en/articles/">Articles</a>
+        <a href="/en/labs/" aria-current="page">Lab</a>
+        <a href="/en/about/">About</a>
+        <div class="lang-switch" role="group" aria-label="Select language"><a href="/labs/004-forense-firmware-sm4250-treble-uid1000/" lang="pt-BR">PT</a><a href="/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/" lang="en" class="is-active" aria-current="true">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/labs/">Lab</a></div>
+    <h1>SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock</h1>
+    <div class="meta"><time datetime="2026-12-01">December 1, 2026</time><span>4 min read</span><span>Part 1 of AI-Assisted Automotive Engineering</span><span class="badge-lab">Bench note</span></div>
+    
+    <div class="bluf-note">
+      <div class="bluf-kicker">Summary &amp; core thesis</div>
+      <p>How AI-assisted static analysis of OTA firmware packages prevented bricking a Qualcomm SM4250 aftermarket Android head unit and unlocked system-level control under UID 1000 using public AOSP test keys.</p>
+      <p>In embedded automotive Android, flashing a generic GSI image over /system without auditing Project Treble isolation disables the external audio DSP and breaks the secondary MCU&#x27;s 12V ACC switched ignition cutoff.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <h2 id="1-the-bench-problem">1. The bench problem<a class="heading-anchor" href="#1-the-bench-problem" aria-label="#">#</a></h2>
+<p>Aftermarket Android head units built around the <strong>Qualcomm Snapdragon 460 (<code>SM4250</code> / <code>bengal</code>)</strong> SoC and the <code>dui5</code> software stack suffer from four recurring defects documented across XDA threads: lost <code>GSF ID</code> certification, a hidden stock <code>Settings</code> activity, Wi-Fi ADB resetting on every ignition cycle, and aggressive background process termination.</p>
+<p>System property inspection exposed the root cause: the board runs real <strong>Android 11 (<code>SDK 30</code>)</strong> while spoofing its displayed version as <code>&quot;Android 15&quot;</code> via <code>persist.vendor.xy.sdk.ver=15</code>, invalidating tokens inside <code>GooglePlayServices</code>. Our goal was to stabilize the operating system without disrupting dashboard power sequencing.</p>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. Static OTA Forensics; 2. Project Treble Violation; 3. UID 1000 System Unlock</desc>
+  <defs>
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+  <g>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Static OTA Forensics</text>
+    <rect x="32" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Three OTA Packages</text>
+    <text x="46" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(payload.bin, vbmeta, boot)</text>
+    <rect x="310" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Public AOSP Keys</text>
+    <text x="324" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(testkey and platform.pk8)</text>
+    <rect x="588" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Unverified Fstab Mounts</text>
+    <text x="602" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(No avb or dm-verity)</text>
+  </g>
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Project Treble Violation</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Coupled Blobs in /system</text>
+    <text x="46" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(XyautoServices and JNI)</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">12V ACC Ignition Cutoff</text>
+    <text x="324" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(libSerial_key.so and MCU)</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">I2C Audio Initialization</text>
+    <text x="602" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(libadau.so and TDA7729 DSP)</text>
+  </g>
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">UID 1000 System Unlock</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Signed QC4250-Toolkit</text>
+    <text x="46" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(android.uid.system)</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">DirectBoot Receiver</text>
+    <text x="324" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(ACC_ON -&gt; ADB Port 5555)</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">SDK and RAM Sanitization</text>
+    <text x="602" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(sdk.ver=11 + 1.76 GB Free)</text>
+  </g>
+</svg></figure>
+<hr>
+<h2 id="2-where-the-obvious-path-fails">2. Where the obvious path fails<a class="heading-anchor" href="#2-where-the-obvious-path-fails" aria-label="#">#</a></h2>
+<p>A common response in modding forums is flashing a clean generic ROM over <code>/system</code>, yet AI-assisted static forensics across three full OTA packages (<code>payload.bin</code>, <code>vbmeta.img</code>, <code>boot.img</code>) exposed three failure modes:</p>
+<ul><li><strong>The pure LineageOS GSI trap</strong>: users flash a generic GSI image assuming an aftermarket Android head unit behaves like a standard tablet with strict <em>Project Treble <code>/system</code> vs. <code>/vendor</code> isolation</em> (<abbr class="concept-term" title="Cognitive management model where the primary risk in AI-assisted engineering is not model hallucination, but human cognitive dazzle—rubber-stamping large outputs generated without upfront specs or short review loops.">Human Hallucination and Incremental Agent Leadership (Tiny Teams)</abbr>).</li><li><strong>Project Treble violation (silent speakers and parasitic 12V battery drain)</strong>: the vendor placed the proprietary daemons and JNI libraries (<code>XyautoServices</code>, <code>libSerial_key.so</code>, <code>libadau.so</code>) inside <code>/system</code> instead of <code>/vendor</code>. Those binaries drive the motherboard&#x27;s secondary MCU — which controls the <em>12V ACC switched ignition cutoff</em> — and initialize the external I2C audio DSP (<code>TDA7729</code>/<code>ADAU</code>). Overwriting <code>/system</code> with a clean GSI leaves the vehicle completely muted and causes a parasitic 12V battery drain overnight (<code>~1 A</code> continuous draw while awake).</li><li><strong>Volatile manual tweaks</strong>: enabling Wi-Fi ADB through the hidden factory menu resets whenever the ignition key cuts the <code>ACC</code> line.</li></ul>
+<hr>
+<h2 id="3-closing-the-control-loop">3. Closing the control loop<a class="heading-anchor" href="#3-closing-the-control-loop" aria-label="#">#</a></h2>
+<p>Rather than replacing the base ROM, we leveraged the signing weaknesses discovered inside the vendor OTA images to run our own control plane with full system privileges (<abbr class="concept-term" title="Engineering pattern coupling AI agents directly to physical measurements (PCM audio, CAN frames, binary checksums) so real hardware falsifies ungrounded guesses within seconds.">Hardware-in-the-Loop (HiL) Calibration for AI Agents</abbr>):</p>
+<ol><li><strong>AOSP signature and <code>fstab</code> audit</strong>: static verification confirmed that the entire trust chain (<code>otacert</code>, <code>vbmeta</code>, and privileged system APKs) was signed with <em>public AOSP <code>testkey</code> / <code>platform.pk8</code> keys</em>, and that the <code>system</code>, <code>product</code>, and <code>vendor</code> partitions mount in <code>fstab.default</code> without <code>avb</code> or <code>dm-verity</code> enforcement.</li><li><strong>Custom system agent under <code>UID 1000</code> (<code>QC4250-Toolkit.apk</code>)</strong>: we compiled an autonomous APK signed with the public <code>platform.pk8</code> key and declared <code>android.uid.system</code> (<code>UID 1000</code>, <code>directBootAware=&quot;true&quot;</code>). Its <code>BootReceiver</code> intercepts both <code>LOCKED_BOOT_COMPLETED</code> and <code>com.xyauto.broadcast.ACC_ON</code> to re-enable Wi-Fi ADB on port <code>5555</code> automatically on every key turn.</li><li><strong>SDK, <code>metazone</code>, and RAM sanitization (<abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code for AI Agents</abbr>)</strong>: we pinned <code>persist.vendor.xy.sdk.ver=11</code> to restore GApps/<code>GSF ID</code> registration without a factory wipe, backed up the raw <code>metazone</code> calibration partition, and stripped background bloatware to reclaim <strong><code>1.76 GB</code> of free RAM</strong>.</li></ol>
+<p><strong>Practical limits (<em>trade-offs</em>):</strong> keeping the stock ROM preserves 100% of the <code>TDA7729</code>/<code>ADAU</code> DSP pipeline and the <code>ACC</code> ignition cutoff, but locks the runtime to the vendor&#x27;s Android 11 (<code>SDK 30</code>) kernel; future OTA updates must also be audited offline before installation so they do not revert <code>persist.vendor.xy.sdk.ver</code>.</p>
+<hr>
+<h2 id="4-verifiable-protocol-and-algorithm">4. Verifiable protocol and algorithm<a class="heading-anchor" href="#4-verifiable-protocol-and-algorithm" aria-label="#">#</a></h2>
+<p>In <a href="#codigo-verificavel"><code>./lab/auditor_viabilidade_treble_ota.py</code></a>, the deterministic evaluator cross-checks hardware blobs coupled in <code>/system</code>, disabled <code>dm-verity</code> flags, and MCU quiescent current:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-python">treble_violation = len(manifest.system_hw_blobs) &gt; 0
+open_aosp_keys = (
+    manifest.ota_signing_key == &quot;aosp-testkey-platform&quot;
+    and &quot;system&quot; in manifest.verity_disabled_partitions
+)
+
+if treble_violation:
+    draw_amps = manifest.no_acc_cutoff_current_ma / 1000.0
+    hours_to_critical_drain = round((battery_capacity_ah * 0.5) / draw_amps, 1)
+    gsi_risk = &quot;CRITICAL_NO_AUDIO_AND_12V_DRAIN&quot;
+if treble_violation and open_aosp_keys:
+    strategy = &quot;UID_1000_STOCK_UNLEASHED&quot;</code></pre></div>
+<p>When run against the <code>SM4250</code> head unit profile, the script flags the <em>Project Treble <code>/system</code> vs. <code>/vendor</code> isolation</em> breach, projects a 50% discharge of a <code>50 Ah</code> lead-acid battery in <strong><code>25.0 hours</code></strong> (<code>1000 mA</code> draw) if a generic GSI is flashed, and selects <code>UID_1000_STOCK_UNLEASHED</code>.</p>
+<hr>
+<h2 id="5-takeaways-for-future-projects">5. Takeaways for future projects<a class="heading-anchor" href="#5-takeaways-for-future-projects" aria-label="#">#</a></h2>
+<ol><li><strong>Audit OTA packages statically before running <code>fastboot</code></strong>: unpacking <code>payload.bin</code>, <code>vbmeta.img</code>, and <code>fstab.default</code> exposes MCU and audio hardware couplings invisible from a live shell.</li><li><strong>Test whether the OEM shipped with public <code>testkey</code> / <code>platform.pk8</code> keys</strong>: signing a dedicated agent under <code>UID 1000</code> grants full system authority with zero brick risk.</li><li><strong>Back up calibration partitions before debloating</strong>: preserving <code>metazone</code> and the JNI bridge binaries protects the 12V <code>ACC</code> ignition cutoff (<a href="/en/articles/002-human-hallucination-incremental-agent-leadership/"><code>PUB-2026-002</code></a>).</li></ol>
+      <div id="codigo-verificavel"></div>
+<details class="lab-drawer"><summary>View full executable script: <code>auditor_viabilidade_treble_ota.py</code> (132 lines, Python stdlib)</summary><div class="code-block" style="margin-bottom:0.25rem;"><div class="code-header"><span class="code-lang">auditor_viabilidade_treble_ota.py</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-py">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Verifiable Lab (PUB-2026-004):
+Static Project Treble, Fstab, and AOSP Key Viability Auditor for SM4250 Head Units.
+
+Deterministically models in pure Python (stdlib) static OTA package inspection
+(payload.bin, vbmeta.img, fstab.default) to detect /system vs. /vendor isolation
+violations and recommend the lowest-risk privilege unlock strategy.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class AutomotiveFirmwareManifest:
+    &quot;&quot;&quot;Artifacts extracted during static inspection of an automotive OTA firmware.&quot;&quot;&quot;
+
+    profile_name: str
+    real_build_prop_version: int
+    spoofed_vendor_prop_version: int
+    ota_signing_key: str
+    verity_disabled_partitions: tuple[str, ...]
+    system_hw_blobs: tuple[str, ...]
+    no_acc_cutoff_current_ma: int
+
+
+def audit_flash_viability(
+    manifest: AutomotiveFirmwareManifest,
+    battery_capacity_ah: float = 50.0,
+) -&gt; dict[str, object]:
+    &quot;&quot;&quot;
+    Evaluate the physical risk of flashing a generic GSI image onto /system and
+    check whether UID 1000 privilege escalation (platform.pk8) works without reflashing.
+    &quot;&quot;&quot;
+    treble_violation = len(manifest.system_hw_blobs) &gt; 0
+    sdk_spoofed = manifest.spoofed_vendor_prop_version != manifest.real_build_prop_version
+    open_aosp_keys = (
+        manifest.ota_signing_key == &quot;aosp-testkey-platform&quot;
+        and &quot;system&quot; in manifest.verity_disabled_partitions
+    )
+
+    if treble_violation:
+        draw_amps = manifest.no_acc_cutoff_current_ma / 1000.0
+        hours_to_critical_drain = round((battery_capacity_ah * 0.5) / draw_amps, 1)
+        gsi_risk = &quot;CRITICAL_NO_AUDIO_AND_12V_DRAIN&quot;
+    else:
+        hours_to_critical_drain = 0.0
+        gsi_risk = &quot;LOW_ISOLATED_TREBLE&quot;
+
+    if treble_violation and open_aosp_keys:
+        strategy = &quot;UID_1000_STOCK_UNLEASHED&quot;
+    elif not treble_violation:
+        strategy = &quot;STANDARD_TREBLE_GSI_FLASH&quot;
+    else:
+        strategy = &quot;BLOCKED_REQUIRES_VENDOR_PORT&quot;
+
+    mitigation_steps: list[str] = []
+    if strategy == &quot;UID_1000_STOCK_UNLEASHED&quot;:
+        mitigation_steps.append(
+            &quot;Sign companion control APK with platform.pk8 under android.uid.system (UID 1000).&quot;
+        )
+        mitigation_steps.append(
+            &quot;Listen for LOCKED_BOOT_COMPLETED and com.xyauto.broadcast.ACC_ON (directBootAware=true).&quot;
+        )
+        mitigation_steps.append(
+            &quot;Preserve /system intact and capture a full raw backup of the metazone partition.&quot;
+        )
+    if sdk_spoofed:
+        mitigation_steps.append(
+            f&quot;Restore persist.vendor.xy.sdk.ver from {manifest.spoofed_vendor_prop_version} &quot;
+            f&quot;to {manifest.real_build_prop_version} (stabilizes GApps/GSF registration).&quot;
+        )
+
+    return {
+        &quot;profile&quot;: manifest.profile_name,
+        &quot;treble_violation&quot;: treble_violation,
+        &quot;open_aosp_keys&quot;: open_aosp_keys,
+        &quot;sdk_spoofed&quot;: sdk_spoofed,
+        &quot;gsi_flash_risk&quot;: gsi_risk,
+        &quot;hours_to_50pct_12v_drain&quot;: hours_to_critical_drain,
+        &quot;recommended_strategy&quot;: strategy,
+        &quot;mitigation_steps&quot;: mitigation_steps,
+    }
+
+
+def main() -&gt; int:
+    scenarios = [
+        AutomotiveFirmwareManifest(
+            profile_name=&quot;1. Standard Treble-Compliant Android 11 Device (AOSP Reference)&quot;,
+            real_build_prop_version=11,
+            spoofed_vendor_prop_version=11,
+            ota_signing_key=&quot;oem-release-key-avb2&quot;,
+            verity_disabled_partitions=(),
+            system_hw_blobs=(),
+            no_acc_cutoff_current_ma=15,
+        ),
+        AutomotiveFirmwareManifest(
+            profile_name=&quot;2. SM4250/bengal Automotive Head Unit (Stock dui5 Build)&quot;,
+            real_build_prop_version=11,
+            spoofed_vendor_prop_version=15,
+            ota_signing_key=&quot;aosp-testkey-platform&quot;,
+            verity_disabled_partitions=(&quot;system&quot;, &quot;product&quot;, &quot;vendor&quot;),
+            system_hw_blobs=(
+                &quot;XyautoServices.apk&quot;,
+                &quot;libSerial_key.so&quot;,
+                &quot;libadau.so&quot;,
+            ),
+            no_acc_cutoff_current_ma=1000,
+        ),
+    ]
+
+    print(&quot;=== Static OTA Firmware &amp; Project Treble Isolation Audit ===&quot;)
+    for scenario in scenarios:
+        report = audit_flash_viability(scenario, battery_capacity_ah=50.0)
+        print(
+            f&quot;\n[{report[&#x27;profile&#x27;]}]\n&quot;
+            f&quot;  Project Treble Violation : {report[&#x27;treble_violation&#x27;]}\n&quot;
+            f&quot;  Open AOSP Keys (testkey) : {report[&#x27;open_aosp_keys&#x27;]}\n&quot;
+            f&quot;  GSI Flash Risk           : {report[&#x27;gsi_flash_risk&#x27;]}\n&quot;
+            f&quot;  50% 12V Battery Drain    : {report[&#x27;hours_to_50pct_12v_drain&#x27;]} h (50Ah)\n&quot;
+            f&quot;  Recommended Strategy     : {report[&#x27;recommended_strategy&#x27;]}&quot;
+        )
+        for step in report[&quot;mitigation_steps&quot;]:
+            print(f&quot;    -&gt; {step}&quot;)
+
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre></div></details>
+      <div class="doc-footer-meta">
+        <div>Architecture &middot; Case study &middot; Senior / Staff</div>
+        <div class="doc-tags"><span class="doc-tag">#arquitetura-software</span><span class="doc-tag">#engenharia-reversa</span><span class="doc-tag">#guardrails-as-code</span><span class="doc-tag">#hardware-in-the-loop</span><span class="doc-tag">#python</span><span class="doc-tag">#sistemas-embarcados</span></div>
+      </div>
+      <section class="related-block"><h2>Series: AI-Assisted Automotive Engineering</h2><ol><li><strong>Part 1 — SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock</strong> (you are here)</li><li>Part 2 — <a href="/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/">Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps</a></li><li>Part 3 — <a href="/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/">CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP</a></li><li>Part 4 — <a href="/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/">Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT</a></li></ol></section>
+    </article>
+    <aside class="doc-toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="toc-h2"><a href="#1-the-bench-problem">1. The bench problem</a></li><li class="toc-h2"><a href="#2-where-the-obvious-path-fails">2. Where the obvious path fails</a></li><li class="toc-h2"><a href="#3-closing-the-control-loop">3. Closing the control loop</a></li><li class="toc-h2"><a href="#4-verifiable-protocol-and-algorithm">4. Verifiable protocol and algorithm</a></li><li class="toc-h2"><a href="#5-takeaways-for-future-projects">5. Takeaways for future projects</a></li><li class="toc-h2"><a href="#codigo-verificavel">Full executable script (./lab/)</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Static site, zero cookies.</span>
+      <div class="footer-links">
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

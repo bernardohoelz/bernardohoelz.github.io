@@ -38,27 +38,11 @@
         const block = btn.closest(".code-block");
         const code = block ? block.querySelector("pre code") : null;
         if (!code || !navigator.clipboard) return;
+        const copiedLabel = btn.getAttribute("data-copied-label") || "Copied";
         navigator.clipboard.writeText(code.innerText).then(function () {
           const prev = btn.textContent;
-          btn.textContent = "Copiado";
+          btn.textContent = copiedLabel;
           setTimeout(function () { btn.textContent = prev; }, 1400);
-        });
-      });
-    });
-
-    document.querySelectorAll("[data-facet-group]").forEach(function (bar) {
-      const targetId = bar.getAttribute("data-facet-group");
-      const container = document.getElementById(targetId);
-      if (!container) return;
-      const buttons = bar.querySelectorAll(".facet-btn");
-      buttons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const pillar = btn.getAttribute("data-pillar");
-          buttons.forEach(function (b) { b.classList.toggle("active", b === btn); });
-          container.querySelectorAll("[data-item-pillar]").forEach(function (item) {
-            const match = pillar === "all" || item.getAttribute("data-item-pillar") === pillar;
-            item.style.display = match ? "" : "none";
-          });
         });
       });
     });

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP – Bernardo Hoelz</title>
+  <meta name="description" content="Kotlin message broker multiplexing a single-socket Wi-Fi OBD-II dongle between Jatco CVT diagnostics (ISO-TP Multi-Frame) and a dashboard scanner without…">
+  <meta name="author" content="Bernardo Hoelz">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://bernardohoelz.com.br/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/labs/006-mensageria-rede-can-broker-elm327-isotp/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/labs/006-mensageria-rede-can-broker-elm327-isotp/">
+  <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/en/rss.xml">
+  <meta property="og:site_name" content="Bernardo Hoelz">
+  <meta property="og:title" content="CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP – Bernardo Hoelz">
+  <meta property="og:description" content="Kotlin message broker multiplexing a single-socket Wi-Fi OBD-II dongle between Jatco CVT diagnostics (ISO-TP Multi-Frame) and a dashboard scanner without…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bernardohoelz.com.br/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://bernardohoelz.com.br/assets/capas/006-mensageria-rede-can-broker-elm327-isotp-en-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP – Bernardo Hoelz">
+  <meta name="twitter:description" content="Kotlin message broker multiplexing a single-socket Wi-Fi OBD-II dongle between Jatco CVT diagnostics (ISO-TP Multi-Frame) and a dashboard scanner without…">
+  <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/006-mensageria-rede-can-broker-elm327-isotp-en-og.png">
+  <link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP", "description": "Kotlin message broker multiplexing a single-socket Wi-Fi OBD-II dongle between Jatco CVT diagnostics (ISO-TP Multi-Frame) and a dashboard scanner without…", "inLanguage": "en", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/en/about/"}, "datePublished": "2026-12-01", "url": "https://bernardohoelz.com.br/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/", "image": "https://bernardohoelz.com.br/assets/capas/006-mensageria-rede-can-broker-elm327-isotp-en-og.png"}</script>
+</head>
+<body>
+  
+  <div class="reading-progress" id="reading-progress"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-name" href="/en/">Bernardo Hoelz</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/en/articles/">Articles</a>
+        <a href="/en/labs/" aria-current="page">Lab</a>
+        <a href="/en/about/">About</a>
+        <div class="lang-switch" role="group" aria-label="Select language"><a href="/labs/006-mensageria-rede-can-broker-elm327-isotp/" lang="pt-BR">PT</a><a href="/en/labs/006-can-bus-messaging-elm327-session-broker-isotp/" lang="en" class="is-active" aria-current="true">EN</a></div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      </nav>
+    </div>
+  </header>
+    <main class="wrap article-shell">
+  <header class="doc-head">
+    <div class="breadcrumb"><a href="/en/">Home</a> / <a href="/en/labs/">Lab</a></div>
+    <h1>CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP</h1>
+    <div class="meta"><time datetime="2026-12-01">December 1, 2026</time><span>4 min read</span><span>Part 3 of AI-Assisted Automotive Engineering</span><span class="badge-lab">Bench note</span></div>
+    
+    <div class="bluf-note">
+      <div class="bluf-kicker">Summary &amp; core thesis</div>
+      <p>Kotlin message broker multiplexing a single-socket Wi-Fi OBD-II dongle between Jatco CVT diagnostics (ISO-TP Multi-Frame) and a dashboard scanner without register collisions.</p>
+      <p>ELM327 adapters fail under concurrent clients by coupling a single TCP socket to global formatting registers; virtualizing per-client AT state and arbitrating per-ECU context switches eliminates contention in software.</p>
+    </div>
+  </header>
+  <div class="doc-grid">
+    <article class="prose">
+      <h2 id="1-the-bench-problem">1. The Bench Problem<a class="heading-anchor" href="#1-the-bench-problem" aria-label="#">#</a></h2>
+<p>A single-socket Wi-Fi OBD-II dongle (<code>192.168.0.10:35000</code>) accepts only one active TCP socket and holds mutable global registers (<code>ATSH</code>, <code>ATCRA</code>, <code>ATH0/1</code>, <code>ATS0/1</code>, <code>ATCAF</code>). After unlocking the head unit (<a href="/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/"><code>PUB-2026-004</code></a>) and stabilizing the MCU (<a href="/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/"><code>PUB-2026-005</code></a>), I needed two incompatible OBD-II consumers running concurrently.</p>
+<p>The first is <strong>CVTz50</strong>, polling the Jatco CVT TCM (<code>7E1</code>/<code>7E9</code>) and engine ECM (<code>7E0</code>/<code>7E8</code>). The second is a <strong>dashboard gauge scanner</strong> in the launcher (<code>7DF</code>), rendering live metrics without interrupting transmission diagnostics.</p>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. Concurrent OBD Clients; 2. OBD-Broker (Local Kotlin); 3. Dongle &amp; 11-bit CAN Bus</desc>
+  <defs>
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
+    </marker>
+  </defs>
+  <g>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Concurrent OBD Clients</text>
+    <rect x="32" y="62" width="399" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">CVTz50 (TCM 7E1 / ECM 7E0)</text>
+    <text x="46" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(ATH0 + ATS1 + ISO-TP)</text>
+    <rect x="449" y="62" width="399" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="463" y="83" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Dashboard Scanner (7DF)</text>
+    <text x="463" y="101" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(ATH1 + ATS0 + Standard PIDs)</text>
+  </g>
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">OBD-Broker (Local Kotlin)</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Elm327SessionVirtualizer</text>
+    <text x="46" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(ClientSessionState + Prompt &#x27;&gt;&#x27;)</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">CommandArbiter + Guardrails</text>
+    <text x="324" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Queue, Context Switch &amp; KWP Block)</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="231" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">On-the-Fly Protocol Bridge</text>
+    <text x="602" y="249" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(TCM 2101 -&gt; PID 015C)</text>
+  </g>
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
+  <g>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Dongle &amp; 11-bit CAN Bus</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Single Physical Socket</text>
+    <text x="46" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(Canonical 192.168.0.10:35000)</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Jatco CVT TCM ECU</text>
+    <text x="324" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(7E1 -&gt; 7E9 Multi-Frame)</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="379" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Engine ECM ECU</text>
+    <text x="602" y="397" font-family="var(--mono)" font-size="10.8" fill="var(--muted)">(7E0 -&gt; 7E8 Single-Frame)</text>
+  </g>
+</svg></figure>
+<hr>
+<h2 id="2-where-the-naive-approach-fails">2. Where the Naive Approach Fails<a class="heading-anchor" href="#2-where-the-naive-approach-fails" aria-label="#">#</a></h2>
+<p>A stateless round-robin TCP proxy immediately corrupts CAN frame parsing:</p>
+<ul><li><strong>Intra-app and inter-app session clobbering</strong>: in vehicle logs, CVTz50 engine polling uses <code>ATH1</code> + <code>ATS0</code> (single-frame), whereas Jatco CVT TCM queries (<code>2101</code>, <code>2102</code>, <code>2183</code>) require <code>ATH0</code> (headers off) + <code>ATS1</code> (spaces on) + <code>ATCAF1</code> for <strong>ISO-TP Multi-Frame reassembly</strong> (a 3-digit hex length line like <code>04A</code>, followed by indexed frames <code>0: 61 01 ...</code> through <code>A: ...</code>). If another app injects <code>ATZ</code> or <code>ATSH 7DF</code> mid-burst, frame reassembly breaks.</li><li><strong><code>readLine()</code> wakeup timeouts</strong>: clients send bare <code>\r</code> bytes awaiting the <code>&gt;</code> prompt; without instant local emulation, they hit <code>12.1s</code> (<code>3 x 4s</code>) <code>readLine()</code> timeouts.</li><li><strong>Destructive legacy protocol scans</strong>: generic scanners probe 29-bit/KWP modes (<code>ATSP7</code>/<code>ATSP5</code> with 6-digit headers like <code>DA18F1</code>), wedging the 11-bit CAN bus.</li></ul>
+<hr>
+<h2 id="3-closing-the-loop">3. Closing the Loop<a class="heading-anchor" href="#3-closing-the-loop" aria-label="#">#</a></h2>
+<p>I implemented <code>obd-broker</code> in Kotlin applying embedded bus messaging (<abbr class="concept-term" title="Applying classic message-broker patterns (priority queueing, atomic context switching, and protocol bridging) to share single-socket mutable embedded transceivers across concurrent clients.">Messaging Patterns and Session Virtualization on Embedded Buses</abbr>) and bench verification (<abbr class="concept-term" title="Engineering pattern coupling AI agents directly to physical measurements (PCM audio, CAN frames, binary checksums) so real hardware falsifies ungrounded guesses within seconds.">Hardware-in-the-Loop (HiL) Calibration for AI Agents</abbr>):</p>
+<ol><li><strong>Canonical single upstream socket</strong>: kept in a deterministic baseline (<code>ATE0</code>, <code>ATL0</code>, <code>ATS0</code>, <code>ATH1</code>, <code>ATSP0</code>).</li><li><strong><code>Elm327SessionVirtualizer</code></strong>: absorbs per-client <code>AT</code> commands in memory (<code>ClientSessionState</code>), emulates <code>ELM327 v1.5\r\n&gt;</code> and <code>OK\r&gt;</code> for <code>\r</code> wakeups (eliminating <code>12.1s</code> / <code>3 x 4s</code> <code>readLine()</code> timeouts), and reconstructs each client&#x27;s text format—including <strong>ISO-TP Multi-Frame reassembly</strong> (<code>04A</code> + <code>0:..A:</code>).</li><li><strong><code>CommandArbiter</code> and guardrails (<abbr class="concept-term" title="Deterministic governance architecture that intercepts LLM agent tool calls (PreToolUse and PostToolUse) in under 30ms using a declarative YAML policy catalog.">Guardrails-as-Code for AI Agents</abbr>)</strong>: a priority queue executes one command up to the <code>&gt;</code> delimiter, runs a full context switch (<code>ATSH</code>, <code>ATCRA</code>, and Flow Control <code>ATFCSH</code>/<code>ATFCSD</code>/<code>ATFCSM</code>) only on ECU transitions, and blocks 29-bit/KWP probes (<code>ATSP7</code>/<code>ATSP5</code> with <code>DA18F1</code> headers) with synthetic <code>NO DATA</code> replies to protect the 11-bit CAN bus.</li><li><strong>On-the-fly protocol bridge (<code>2101 -&gt; PID 015C</code>)</strong>: extracts CVT fluid temperature in flight from the proprietary TCM <code>2101</code> payload (<code>7E1</code>) and serves it synthesized as standard OBD-II PID <code>015C</code> (<code>41 5C XX</code>, <code>A - 40 °C</code>) to the dashboard scanner without extra header switching.</li></ol>
+<p><strong>Practical limits (<em>trade-offs</em>):</strong> the broker sustained <code>1,268+</code> continuous commands with zero errors and <code>59-85 ms</code> latency, but the chip&#x27;s serial bottleneck remains; without the <code>015C</code> cache, alternating between <code>7E1</code> and <code>7DF</code> would double context-switch overhead.</p>
+<hr>
+<h2 id="4-verifiable-protocol-and-algorithm">4. Verifiable Protocol and Algorithm<a class="heading-anchor" href="#4-verifiable-protocol-and-algorithm" aria-label="#">#</a></h2>
+<p>In <a href="#codigo-verificavel"><code>./lab/simulador_broker_elm327_isotp.py</code></a>, the arbiter isolates sessions and feeds the <code>2101 -&gt; 015C</code> on-the-fly protocol bridge:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-python">if cmd == &quot;015C&quot; and self.cached_cvt_temp_raw is not None:
+    hex_temp = f&quot;{self.cached_cvt_temp_raw:02X}&quot;
+    frame = [&quot;7E8&quot;, &quot;03&quot;, &quot;41&quot;, &quot;5C&quot;, hex_temp] if session.headers_on else [&quot;41&quot;, &quot;5C&quot;, hex_temp]
+    return (&quot; &quot; if session.spaces_on else &quot;&quot;).join(frame) + &quot;\r&gt;&quot;
+
+if cmd == &quot;2101&quot; and session.tx_header == &quot;7E1&quot;:
+    self._ensure_upstream_context(session)
+    self.upstream_log.append(&quot;2101&quot;)
+    payload = [&quot;61&quot;, &quot;01&quot;] + [&quot;00&quot;] * 72
+    payload[14] = &quot;59&quot;  # 0x59 (89 dec) -&gt; 89 - 40 = 49 °C
+    self.cached_cvt_temp_raw = int(payload[14], 16)
+    return self._format_isotp_multiframe(payload, session.spaces_on)</code></pre></div>
+<p>In the simulation, Client A queries <code>2101</code> under <code>ATH0 + ATS1</code> and receives the reassembled ISO-TP Multi-Frame stream (<code>04A</code> / <code>0: 61 01 ...</code>), while Client B has <code>ATSP7</code> blocked and reads <code>015C</code> under <code>ATH1 + ATS0</code>, receiving <code>7E803415C59</code> (<code>0x59</code> -&gt; <code>49 °C</code>) without collision.</p>
+<hr>
+<h2 id="5-takeaways-for-other-projects">5. Takeaways for Other Projects<a class="heading-anchor" href="#5-takeaways-for-other-projects" aria-label="#">#</a></h2>
+<ol><li><strong>Virtualize registers on single-socket peripherals</strong>: absorbing <code>ATH</code>, <code>ATS</code>, and <code>ATSH</code> per client stops one app from corrupting another&#x27;s parser.</li><li><strong>Emulate <code>\r</code> wakeups locally</strong>: immediate <code>OK\r&gt;</code> responses eliminate <code>readLine()</code> socket timeouts.</li><li><strong>Synthesize standard PIDs via an on-the-fly protocol bridge</strong>: translating proprietary reads saves physical bus context switches.</li></ol>
+      <div id="codigo-verificavel"></div>
+<details class="lab-drawer"><summary>View full executable script: <code>simulador_broker_elm327_isotp.py</code> (143 lines, Python stdlib)</summary><div class="code-block" style="margin-bottom:0.25rem;"><div class="code-header"><span class="code-lang">simulador_broker_elm327_isotp.py</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copied">Copy</button></div><pre><code class="language-py">#!/usr/bin/env python3
+&quot;&quot;&quot;
+Verifiable Lab (PUB-2026-006):
+OBD-II/CAN Message Broker Simulator with ELM327 Session Virtualization,
+ISO-TP Multi-Frame Reassembly, and On-the-Fly Protocol Bridge (2101 -&gt; PID 015C).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+from dataclasses import dataclass
+
+BLOCKED_PROTOCOLS = {&quot;ATSP5&quot;, &quot;ATSP7&quot;}
+
+
+@dataclass
+class ClientSessionState:
+    &quot;&quot;&quot;Per-client formatting and addressing state isolated inside the broker.&quot;&quot;&quot;
+
+    client_id: str
+    headers_on: bool = False        # ATH1 (True) vs ATH0 (False)
+    spaces_on: bool = True          # ATS1 (True) vs ATS0 (False)
+    auto_format: bool = True        # ATCAF1 (True) vs ATCAF0 (False)
+    tx_header: str = &quot;7DF&quot;          # ATSH (target 11-bit CAN ECU)
+    rx_filter: str = &quot;&quot;             # ATCRA (CAN receive filter)
+    blocked_protocol: bool = False  # Guardrail latch against 29-bit/KWP bus scans
+
+
+class Elm327Broker:
+    &quot;&quot;&quot;Orchestrate virtual AT sessions, CAN context arbitration, and protocol bridging.&quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.sessions: dict[str, ClientSessionState] = {}
+        self.upstream_header: str = &quot;7DF&quot;
+        self.upstream_filter: str = &quot;&quot;
+        self.cached_cvt_temp_raw: int | None = None  # Raw OBD byte scale (A - 40 °C)
+        self.upstream_log: list[str] = []
+
+    def register_client(self, client_id: str) -&gt; ClientSessionState:
+        self.sessions[client_id] = ClientSessionState(client_id=client_id)
+        return self.sessions[client_id]
+
+    def _ensure_upstream_context(self, session: ClientSessionState) -&gt; None:
+        &quot;&quot;&quot;Perform an atomic context switch on the physical adapter only when target ECU changes.&quot;&quot;&quot;
+        if self.upstream_header != session.tx_header or self.upstream_filter != session.rx_filter:
+            self.upstream_log.append(f&quot;ATSH {session.tx_header}&quot;)
+            if session.rx_filter:
+                self.upstream_log.extend([
+                    f&quot;ATCRA {session.rx_filter}&quot;,
+                    f&quot;ATFCSH {session.tx_header}&quot;,
+                    &quot;ATFCSD 300000&quot;,
+                    &quot;ATFCSM 1&quot;,
+                ])
+            self.upstream_header, self.upstream_filter = session.tx_header, session.rx_filter
+
+    @staticmethod
+    def _format_isotp_multiframe(payload: list[str], spaces_on: bool) -&gt; str:
+        &quot;&quot;&quot;Reconstruct an ISO-TP Multi-Frame payload (3-digit hex length + 0:..A: lines).&quot;&quot;&quot;
+        sep = &quot; &quot; if spaces_on else &quot;&quot;
+        lines = [f&quot;{len(payload):03X}&quot;]
+        for idx, offset in enumerate(range(0, len(payload), 7)):
+            chunk = payload[offset : offset + 7]
+            lines.append(f&quot;{idx % 16:X}:{sep}{sep.join(chunk)}&quot;)
+        return &quot;\r\n&quot;.join(lines) + &quot;\r\n&gt;&quot;
+
+    def process_command(self, client_id: str, raw_command: str) -&gt; str:
+        &quot;&quot;&quot;Absorb AT commands in virtual session state or arbitrate physical CAN access.&quot;&quot;&quot;
+        session = self.sessions[client_id]
+        cmd = raw_command.strip().upper().replace(&quot; &quot;, &quot;&quot;)
+
+        # 1. Immediate local emulation of wakeup (&#x27;\r&#x27;) and reset to prevent readLine() stalls
+        if not cmd:
+            return &quot;OK\r&gt;&quot;
+        if cmd == &quot;ATZ&quot;:
+            return &quot;ELM327 v1.5\r\n&gt;&quot;
+
+        # 2. Guardrail against incompatible 29-bit/KWP protocol scans
+        if cmd in BLOCKED_PROTOCOLS:
+            session.blocked_protocol = True
+            return &quot;OK\r&gt;&quot;
+        if cmd.startswith(&quot;ATSH&quot;):
+            header = cmd[4:]
+            session.blocked_protocol = len(header) &gt; 3  # Block 29-bit headers (e.g. DA18F1)
+            if not session.blocked_protocol:
+                session.tx_header = header
+            return &quot;OK\r&gt;&quot;
+
+        # 3. Per-client formatting register virtualization
+        if cmd in {&quot;ATE0&quot;, &quot;ATL0&quot;, &quot;ATCAF1&quot;, &quot;ATSP0&quot;, &quot;ATSP6&quot;}:
+            session.blocked_protocol = False if cmd in {&quot;ATSP0&quot;, &quot;ATSP6&quot;} else session.blocked_protocol
+            return &quot;OK\r&gt;&quot;
+        if cmd in {&quot;ATH0&quot;, &quot;ATH1&quot;}:
+            session.headers_on = cmd.endswith(&quot;1&quot;)
+            return &quot;OK\r&gt;&quot;
+        if cmd in {&quot;ATS0&quot;, &quot;ATS1&quot;}:
+            session.spaces_on = cmd.endswith(&quot;1&quot;)
+            return &quot;OK\r&gt;&quot;
+        if cmd.startswith(&quot;ATCRA&quot;):
+            session.rx_filter = cmd[5:]
+            return &quot;OK\r&gt;&quot;
+        if session.blocked_protocol:
+            return &quot;NO DATA\r&gt;&quot;
+
+        # 4. On-the-fly Protocol Bridge (standard PID 015C served from cached 2101 telemetry)
+        if cmd == &quot;015C&quot; and self.cached_cvt_temp_raw is not None:
+            hex_temp = f&quot;{self.cached_cvt_temp_raw:02X}&quot;
+            frame = [&quot;7E8&quot;, &quot;03&quot;, &quot;41&quot;, &quot;5C&quot;, hex_temp] if session.headers_on else [&quot;41&quot;, &quot;5C&quot;, hex_temp]
+            return (&quot; &quot; if session.spaces_on else &quot;&quot;).join(frame) + &quot;\r&gt;&quot;
+
+        # 5. Jatco CVT TCM read (2101 on ECU 7E1 -&gt; 74 bytes = 0x04A over ISO-TP)
+        if cmd == &quot;2101&quot; and session.tx_header == &quot;7E1&quot;:
+            self._ensure_upstream_context(session)
+            self.upstream_log.append(&quot;2101&quot;)
+            payload = [&quot;61&quot;, &quot;01&quot;] + [&quot;00&quot;] * 72
+            payload[14] = &quot;59&quot;  # 0x59 (89 dec) -&gt; 89 - 40 = 49 °C CVT fluid temperature
+            self.cached_cvt_temp_raw = int(payload[14], 16)
+            return self._format_isotp_multiframe(payload, session.spaces_on)
+        return &quot;NO DATA\r&gt;&quot;
+
+
+def main() -&gt; int:
+    broker = Elm327Broker()
+    broker.register_client(&quot;cvtz50&quot;)
+    broker.register_client(&quot;dash_scanner&quot;)
+    for cmd in [&quot;\r&quot;, &quot;ATZ&quot;, &quot;ATH0&quot;, &quot;ATS1&quot;, &quot;ATCAF1&quot;, &quot;ATSH 7E1&quot;, &quot;ATCRA 7E9&quot;]:
+        broker.process_command(&quot;cvtz50&quot;, cmd)
+    cvt_lines = broker.process_command(&quot;cvtz50&quot;, &quot;2101&quot;).strip().splitlines()
+
+    resp_kwp = broker.process_command(&quot;dash_scanner&quot;, &quot;ATSP7&quot;).replace(&quot;\r&quot;, &quot;\\r&quot;)
+    resp_29b = broker.process_command(&quot;dash_scanner&quot;, &quot;ATSH DA18F1&quot;).replace(&quot;\r&quot;, &quot;\\r&quot;)
+    resp_blk = broker.process_command(&quot;dash_scanner&quot;, &quot;0100&quot;).replace(&quot;\r&quot;, &quot;\\r&quot;)
+    for cmd in [&quot;ATSP6&quot;, &quot;ATH1&quot;, &quot;ATS0&quot;, &quot;ATSH 7DF&quot;]:
+        broker.process_command(&quot;dash_scanner&quot;, cmd)
+    resp_dash = broker.process_command(&quot;dash_scanner&quot;, &quot;015C&quot;).replace(&quot;\r&quot;, &quot;\\r&quot;)
+
+    print(&quot;=== OBD-Broker Simulation: Session Virtualization &amp; ISO-TP ===&quot;)
+    print(f&quot;Physical upstream log    : {broker.upstream_log}&quot;)
+    print(f&quot;Client A (CVTz50 2101)   : {cvt_lines[0]} | {cvt_lines[1]} ... {cvt_lines[-2]} ({len(cvt_lines) - 1} lines)&quot;)
+    print(f&quot;29-bit/KWP Guardrail     : ATSP7={resp_kwp} | ATSH DA18F1={resp_29b} -&gt; 0100={resp_blk}&quot;)
+    print(f&quot;Client B (Dash PID 015C) : {resp_dash} (49 °C via Protocol Bridge, zero header switch)&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre></div></details>
+      <div class="doc-footer-meta">
+        <div>Architecture &middot; Bench note &amp; Lab &middot; Senior / Staff</div>
+        <div class="doc-tags"><span class="doc-tag">#arquitetura-software</span><span class="doc-tag">#guardrails-as-code</span><span class="doc-tag">#hardware-in-the-loop</span><span class="doc-tag">#protocolos-binarios</span><span class="doc-tag">#python</span><span class="doc-tag">#sistemas-embarcados</span></div>
+      </div>
+      <section class="related-block"><h2>Series: AI-Assisted Automotive Engineering</h2><ol><li>Part 1 — <a href="/en/labs/004-sm4250-headunit-firmware-forensics-treble-uid1000/">SM4250 head unit firmware forensics: open AOSP keys, Project Treble violations, and UID 1000 unlock</a></li><li>Part 2 — <a href="/en/labs/005-reversing-headunit-audio-binaries-fm-mcu-focus/">Reversing head unit audio binaries: fixing FM radio focus and MCU volume jumps</a></li><li><strong>Part 3 — CAN Bus Messaging Patterns: Multiplexing a Single-Socket ELM327 Chip with Virtual Sessions and ISO-TP</strong> (you are here)</li><li>Part 4 — <a href="/en/labs/007-ai-openwrt-dual-wisp-uci-hairpin-dnat/">Reconfiguring an In-Dash OpenWrt Router with AI: Dual-WISP, UCI Radio Audits, and Hairpin DNAT</a></li></ol></section>
+    </article>
+    <aside class="doc-toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="toc-h2"><a href="#1-the-bench-problem">1. The Bench Problem</a></li><li class="toc-h2"><a href="#2-where-the-naive-approach-fails">2. Where the Naive Approach Fails</a></li><li class="toc-h2"><a href="#3-closing-the-loop">3. Closing the Loop</a></li><li class="toc-h2"><a href="#4-verifiable-protocol-and-algorithm">4. Verifiable Protocol and Algorithm</a></li><li class="toc-h2"><a href="#5-takeaways-for-other-projects">5. Takeaways for Other Projects</a></li><li class="toc-h2"><a href="#codigo-verificavel">Full executable script (./lab/)</a></li></ul></aside>
+  </div>
+</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Bernardo Hoelz. Static site, zero cookies.</span>
+      <div class="footer-links">
+        <a href="/en/labs/">Lab</a>
+        <a href="/en/rss.xml">RSS</a>
+        <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

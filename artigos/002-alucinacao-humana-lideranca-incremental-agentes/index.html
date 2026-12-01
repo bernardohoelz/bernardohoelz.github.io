@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams – Bernardo Hoelz</title>
-  <meta name="description" content="Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.">
+  <meta name="description" content="Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a &quot;alucinação humana&quot;.">
   <meta name="author" content="Bernardo Hoelz">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="canonical" href="https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">
+  <link rel="alternate" hreflang="pt-BR" href="https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">
+  <link rel="alternate" hreflang="en" href="https://bernardohoelz.com.br/en/articles/002-human-hallucination-incremental-agent-leadership/">
+  <link rel="alternate" hreflang="x-default" href="https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">
   <link rel="alternate" type="application/rss+xml" title="Bernardo Hoelz – RSS" href="/rss.xml">
   <meta property="og:site_name" content="Bernardo Hoelz">
   <meta property="og:title" content="A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams – Bernardo Hoelz">
-  <meta property="og:description" content="Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.">
+  <meta property="og:description" content="Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a &quot;alucinação humana&quot;.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/">
   <meta property="og:locale" content="pt_BR">
@@ -20,177 +23,148 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams – Bernardo Hoelz">
-  <meta name="twitter:description" content="Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.">
+  <meta name="twitter:description" content="Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a &quot;alucinação humana&quot;.">
   <meta name="twitter:image" content="https://bernardohoelz.com.br/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes-og.png">
   <link rel="stylesheet" href="/assets/style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams", "description": "Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/sobre/"}, "datePublished": "2026-11-29", "url": "https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/", "image": "https://bernardohoelz.com.br/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes-og.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams", "description": "Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a \"alucinação humana\".", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Bernardo Hoelz", "url": "https://bernardohoelz.com.br/sobre/"}, "datePublished": "2026-11-29", "url": "https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/", "image": "https://bernardohoelz.com.br/assets/capas/002-alucinacao-humana-lideranca-incremental-agentes-og.png"}</script>
 </head>
 <body>
+  
   <div class="reading-progress" id="reading-progress"></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand-name" href="/">Bernardo Hoelz</a>
       <nav class="site-nav" aria-label="Navegação principal">
         <a href="/artigos/" aria-current="page">Artigos</a>
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/sobre/">Sobre</a>
+        <div class="lang-switch" role="group" aria-label="Selecionar idioma"><a href="/artigos/002-alucinacao-humana-lideranca-incremental-agentes/" lang="pt-BR" class="is-active" aria-current="true">PT</a><a href="/en/articles/002-human-hallucination-incremental-agent-leadership/" lang="en">EN</a></div>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       </nav>
     </div>
   </header>
-  <main class="wrap article-shell">
+    <main class="wrap article-shell">
   <header class="doc-head">
     <div class="breadcrumb"><a href="/">Início</a> / <a href="/artigos/">Artigos</a></div>
     <h1>A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams</h1>
     <div class="meta"><time datetime="2026-11-29">29 de novembro de 2026</time><span>8 min de leitura</span><span>Parte 2 da série Engenharia de Agentes na Prática</span></div>
+    
     <div class="bluf-note">
       <div class="bluf-kicker">Resumo e tese central</div>
-      <p>Muitas vezes quem alucina é quem revisa. Um estudo de caso sobre liderar vários agentes em ciclos curtos, como se lidera uma equipe de especialistas.</p>
+      <p>Estudo de caso sobre como orquestrar múltiplos terminais de agentes autônomos aplicando habilidades de gestão de engenharia para evitar a &quot;alucinação humana&quot; — o deslumbramento cognitivo de aceitar outputs complexos que o próprio profissional não soube especificar nem consegue auditar.</p>
       <p>O risco mais crítico na engenharia assistida por IA não é a alucinação do modelo, mas o humano ficar alucinado acreditando cegamente em um output extenso por falha de especificação e falta de capacidade de avaliação; o antídoto é tratar agentes como liderados técnicos (antropomorfismo gerencial), operando em ciclos curtos de decomposição, planejamento prévio e execução incremental.</p>
     </div>
   </header>
   <div class="doc-grid">
     <article class="prose">
-      <h2 id="1-o-problema-real-quando-o-humano-alucina-diante-do-output">1. O Problema Real: Quando o Humano Alucina Diante do Output<a class="heading-anchor" href="#1-o-problema-real-quando-o-humano-alucina-diante-do-output" aria-label="Link para esta seção">#</a></h2>
+      <h2 id="1-o-problema-real-quando-o-humano-alucina-diante-do-output">1. O Problema Real: Quando o Humano Alucina Diante do Output<a class="heading-anchor" href="#1-o-problema-real-quando-o-humano-alucina-diante-do-output" aria-label="#">#</a></h2>
 <p>O maior perigo no desenvolvimento de software assistido por agentes não é a alucinação da inteligência artificial, mas a <strong>alucinação humana</strong>. Esse modo de falha acontece quando um engenheiro ou arquiteto recebe um artefato extenso gerado por um LLM e acredita piamente que aquela resposta está correta, simplesmente porque não soube especificar o problema na entrada e não possui critérios claros para avaliá-lo na saída.</p>
 <p>Percebi esse padrão na prática ao longo de meses construindo uma plataforma corporativa de arquitetura e governança. O trabalho exigia operar vários terminais de agentes abertos simultaneamente, tratando de domínios diversos e fortemente correlatos: catálogos de arquitetura, contratos de dados, automação de infraestrutura e validação de conformidade. Essa dinâmica materializa em projetos reais o conceito de <em>Tiny Teams</em> (equipes enxutas de altíssima alavancagem apontadas pelo Gartner).</p>
 <p>Quando um profissional tenta operar múltiplos agentes enviando especificações vagas de uma só vez, a fluência verbal e a formatação impecável do modelo criam uma armadilha cognitiva. O revisor humano fica deslumbrado com a velocidade de entrega, perde a capacidade crítica de inspeção e aprova decisões arquiteturais frágeis sem perceber.</p>
-<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 468" role="img" aria-labelledby="d2-title d2-desc" class="editorial-svg">
-  <title id="d2-title">Comparativo entre modo monolítico e liderança incremental multi-terminal</title>
-  <desc id="d2-desc">O modo monolítico gera fadiga cognitiva e aceite cego, substituído pela liderança incremental que alimenta múltiplos terminais em paralelo.</desc>
+<figure class="diagram-box diagram-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 438" role="img" aria-labelledby="d1-title d1-desc" class="editorial-svg">
+  <title id="d1-title">Architecture diagram (3 layers)</title>
+  <desc id="d1-desc">1. Modo Monolítico (Alucinação Humana); 2. Liderança Incremental (Tiny Teams); 3. Orquestração Multi-Terminal</desc>
   <defs>
-    <marker id="arrow-d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arrow-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
     </marker>
-    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--muted)" />
-    </marker>
   </defs>
-
-  <!-- Coluna Esquerda: Modo Monolítico -->
   <g>
-    <rect x="16" y="16" width="386" height="278" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" stroke-dasharray="5 4" />
-    <text x="36" y="44" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--muted)">MODO MONOLÍTICO</text>
-    <text x="36" y="64" font-family="var(--sans)" font-size="15" font-weight="650" fill="var(--ink)">Alucinação Humana</text>
-
-    <rect x="36" y="84" width="346" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="52" y="112" font-family="var(--sans)" font-size="13" fill="var(--ink)">Prompt único e ambíguo</text>
-
-    <line x1="209" y1="132" x2="209" y2="152" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-muted)" />
-
-    <rect x="36" y="156" width="346" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="52" y="184" font-family="var(--sans)" font-size="13" fill="var(--ink)">Output massivo (milhares de linhas)</text>
-
-    <line x1="209" y1="204" x2="209" y2="224" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-muted)" />
-
-    <rect x="36" y="228" width="346" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="52" y="256" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--muted)">Fadiga cognitiva e aceite cego</text>
+    <rect x="16" y="14" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="28" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="43" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">01</text>
+    <text x="72" y="43" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Modo Monolítico (Alucinação Humana)</text>
+    <rect x="32" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="92" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Prompt Único e Ambíguo</text>
+    <rect x="310" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="92" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Output Massivo (Milhares de Linhas)</text>
+    <rect x="588" y="62" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="92" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Fadiga Cognitiva e Aceite Cego</text>
   </g>
-
-  <!-- Seta central de substituição -->
-  <line x1="408" y1="156" x2="468" y2="156" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-d2)" />
-  <text x="440" y="144" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="600" fill="var(--accent)">Trocar</text>
-
-  <!-- Coluna Direita: Liderança Incremental -->
+  <line x1="440" y1="128" x2="440" y2="157" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
   <g>
-    <rect x="478" y="16" width="386" height="278" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
-    <text x="498" y="44" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--accent)">LIDERANÇA INCREMENTAL</text>
-    <text x="498" y="64" font-family="var(--sans)" font-size="15" font-weight="650" fill="var(--ink)">Tiny Teams sob Controle</text>
-
-    <rect x="498" y="84" width="346" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="514" y="112" font-family="var(--sans)" font-size="13" fill="var(--ink)">Arquiteto decompõe em subproblemas</text>
-
-    <line x1="671" y1="132" x2="671" y2="152" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-d2)" />
-
-    <rect x="498" y="156" width="346" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="514" y="184" font-family="var(--sans)" font-size="13" fill="var(--ink)">Plano prévio + execução enxuta</text>
-
-    <line x1="671" y1="204" x2="671" y2="224" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-d2)" />
-
-    <rect x="498" y="228" width="346" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2" />
-    <text x="514" y="256" font-family="var(--sans)" font-size="13" font-weight="650" fill="var(--ink)">Auditoria consciente e ajuste de rota</text>
+    <rect x="16" y="162" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
+    <rect x="32" y="176" width="30" height="22" rx="4" fill="var(--accent-soft)" />
+    <text x="47" y="191" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--accent)">02</text>
+    <text x="72" y="191" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Liderança Incremental (Tiny Teams)</text>
+    <rect x="32" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="240" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Arquiteto-Gestor: Quebra em Subproblemas</text>
+    <rect x="310" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="240" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Plano Prévio + Execução Enxuta</text>
+    <rect x="588" y="210" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="240" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Auditoria Consciente e Ajuste de Rota</text>
   </g>
-
-  <!-- Ramificação para 3 terminais paralelos -->
-  <path d="M 671 294 L 671 322 L 162 322 L 162 344" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-d2)" />
-  <path d="M 671 294 L 671 322 L 440 322 L 440 344" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-d2)" />
-  <path d="M 671 294 L 671 322 L 718 322 L 718 344" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-d2)" />
-
-  <!-- Base: Orquestração Multi-Terminal -->
+  <line x1="440" y1="276" x2="440" y2="305" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-d1)" />
   <g>
-    <rect x="16" y="348" width="848" height="104" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.25" />
-    <text x="36" y="373" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--muted)">ORQUESTRAÇÃO MULTI-TERMINAL (ESCALA PARALELA)</text>
-
-    <rect x="36" y="388" width="252" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="50" y="408" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--accent)">TERMINAL A</text>
-    <text x="50" y="425" font-family="var(--sans)" font-size="12.5" fill="var(--ink)">Governança e ADRs</text>
-
-    <rect x="314" y="388" width="252" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="328" y="408" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--accent)">TERMINAL B</text>
-    <text x="328" y="425" font-family="var(--sans)" font-size="12.5" fill="var(--ink)">Backend e Contratos</text>
-
-    <rect x="592" y="388" width="252" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
-    <text x="606" y="408" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--accent)">TERMINAL C</text>
-    <text x="606" y="425" font-family="var(--sans)" font-size="12.5" fill="var(--ink)">Testes e Guardrails</text>
+    <rect x="16" y="310" width="848" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+    <rect x="32" y="324" width="30" height="22" rx="4" fill="var(--accent)" />
+    <text x="47" y="339" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--bg)">03</text>
+    <text x="72" y="339" font-family="var(--sans)" font-size="13.5" font-weight="650" fill="var(--ink)">Orquestração Multi-Terminal</text>
+    <rect x="32" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="46" y="388" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Terminal A: Governança e ADRs</text>
+    <rect x="310" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="324" y="388" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Terminal B: Backend e Contratos</text>
+    <rect x="588" y="358" width="260" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="1" />
+    <text x="602" y="388" font-family="var(--sans)" font-size="12.8" font-weight="600" fill="var(--ink)">Terminal C: Testes e Guardrails</text>
   </g>
-</svg><figcaption>Trocar o prompt monolítico por ciclos curtos mantém cada entrega dentro da capacidade humana de auditoria e habilita múltiplos terminais em paralelo.</figcaption></figure>
+</svg></figure>
 <hr>
-<h2 id="2-por-que-a-abordagem-convencional-falha-o-tabu-da-humanizacao-e-o-mito-do-prompt-unico">2. Por que a Abordagem Convencional Falha: O Tabu da Humanização e o Mito do Prompt Único<a class="heading-anchor" href="#2-por-que-a-abordagem-convencional-falha-o-tabu-da-humanizacao-e-o-mito-do-prompt-unico" aria-label="Link para esta seção">#</a></h2>
+<h2 id="2-por-que-a-abordagem-convencional-falha-o-tabu-da-humanizacao-e-o-mito-do-prompt-unico">2. Por que a Abordagem Convencional Falha: O Tabu da Humanização e o Mito do Prompt Único<a class="heading-anchor" href="#2-por-que-a-abordagem-convencional-falha-o-tabu-da-humanizacao-e-o-mito-do-prompt-unico" aria-label="#">#</a></h2>
 <p>Tratar um agente autônomo como uma ferramenta passiva de busca ou um compilador de comando único sabota a capacidade de orquestração do arquiteto. O senso comum da indústria comete dois erros fundamentais ao definir como humanos devem interagir com LLMs:</p>
 <ol><li><strong>Confundir Antropomorfismo Emocional com Antropomorfismo Gerencial</strong>: Muito se alerta sobre o perigo de &quot;humanizar a IA&quot; pelo viés sentimental. Porém, recusar-se a tratar o agente como um <em>ente cognitivo</em> em uma conversa de trabalho faz com que o engenheiro abandone suas habilidades de liderança e tente interagir por comandos rígidos e artificiais.</li><li><strong>A Ilusão do Mega-Prompt Monolítico (<em>One-Shot Specification</em> e <em>Context Rot</em>)</strong>: Tentar descrever um sistema complexo inteiro em um único prompt longo provoca <em>Context Rot</em> (degradação de contexto) e <em>Lost in the Middle</em> na entrada, além de gerar <em>outputs</em> gigantescos na saída. Quanto maior o bloco gerado de uma só vez, menor é a retenção crítica do revisor humano e maior é a chance de um desvio inicial se propagar silenciosamente por toda a arquitetura.</li></ol>
 <hr>
-<h2 id="3-decisao-arquitetural-e-trade-offs-o-arquiteto-como-gestor-de-especialistas-sinteticos">3. Decisão Arquitetural e Trade-offs: O Arquiteto como Gestor de Especialistas Sintéticos<a class="heading-anchor" href="#3-decisao-arquitetural-e-trade-offs-o-arquiteto-como-gestor-de-especialistas-sinteticos" aria-label="Link para esta seção">#</a></h2>
-<p>Adotar o <strong>antropomorfismo gerencial</strong> destrava imediatamente o repertório clássico de gestão de engenharia para governar sistemas agênticos (<abbr class="concept-term" title="Modelo de gestão cognitiva para engenharia assistida por IA onde o principal risco mitigado não é a alucinação do modelo, mas o deslumbramento do revisor humano perante outputs extensos gerados sem especific...">Alucinação Humana e Liderança Incremental de Agentes (Tiny Teams)</abbr>). Trata-se de conduzir cada sessão de agente como um especialista técnico liderado por você, separando liderança de trabalho do antropomorfismo emocional.</p>
-<h3 id="3-1-a-assimetria-entre-gestor-e-especialista">3.1. A Assimetria entre Gestor e Especialista<a class="heading-anchor" href="#3-1-a-assimetria-entre-gestor-e-especialista" aria-label="Link para esta seção">#</a></h3>
+<h2 id="3-decisao-arquitetural-e-trade-offs-o-arquiteto-como-gestor-de-especialistas-sinteticos">3. Decisão Arquitetural e Trade-offs: O Arquiteto como Gestor de Especialistas Sintéticos<a class="heading-anchor" href="#3-decisao-arquitetural-e-trade-offs-o-arquiteto-como-gestor-de-especialistas-sinteticos" aria-label="#">#</a></h2>
+<p>Adotar o <strong>antropomorfismo gerencial</strong> destrava imediatamente o repertório clássico de gestão de engenharia para governar sistemas agênticos (<abbr class="concept-term" title="Modelo de gestão cognitiva para engenharia assistida por IA onde o principal risco mitigado não é a alucinação do modelo, mas o deslumbramento do revisor humano perante outputs extensos gerados sem especificação prévia; propõe liderar agentes como especialistas através de decomposição de problemas e ciclos curtos de feedback.">Alucinação Humana e Liderança Incremental de Agentes (Tiny Teams)</abbr>). Trata-se de conduzir cada sessão de agente como um especialista técnico liderado por você, separando liderança de trabalho do antropomorfismo emocional.</p>
+<h3 id="3-1-a-assimetria-entre-gestor-e-especialista">3.1. A Assimetria entre Gestor e Especialista<a class="heading-anchor" href="#3-1-a-assimetria-entre-gestor-e-especialista" aria-label="#">#</a></h3>
 <p>Um bom gestor de engenharia não precisa ter uma capacidade técnica mais profunda em cada detalhe de sintaxe do que todos os seus liderados. Da mesma forma, ao coordenar múltiplos terminais de agentes, você não precisa decorar todas as APIs que os agentes dominam.</p>
 <p>O papel indelegável do gestor técnico reside em três pilares:</p>
 <ul><li><strong>Decomposição Arquitetural</strong>: Quebrar um problema nebuloso em subproblemas menores e ortogonais.</li><li><strong>Exigência de Plano Antes da Execução</strong>: Solicitar que o agente apresente a estratégia e os artefatos afetados antes de alterar o código.</li><li><strong>Capacidade de Avaliação</strong>: Ter lastro técnico suficiente para auditar se o entregável cumpre as invariantes do sistema sem se deixar enganar pela aparência do <em>output</em>.</li></ul>
-<h3 id="3-2-interacao-incremental-e-desbloqueio-da-escrita-natural">3.2. Interação Incremental e Desbloqueio da Escrita Natural<a class="heading-anchor" href="#3-2-interacao-incremental-e-desbloqueio-da-escrita-natural" aria-label="Link para esta seção">#</a></h3>
+<h3 id="3-2-interacao-incremental-e-desbloqueio-da-escrita-natural">3.2. Interação Incremental e Desbloqueio da Escrita Natural<a class="heading-anchor" href="#3-2-interacao-incremental-e-desbloqueio-da-escrita-natural" aria-label="#">#</a></h3>
 <p>Essa postura de liderança transforma a mecânica de interação no terminal. Em vez de prompts extensos e engessados, a conversa passa a ocorrer por <strong>prompts pequenos e incrementais</strong>:</p>
 <ol><li>Cada comando solicita um avanço curto e direcional.</li><li>O agente devolve um <em>output</em> enxuto que cabe integralmente na janela de atenção humana.</li><li>Qualquer desvio de rota é corrigido imediatamente no turno seguinte, com custo próximo de zero.</li></ol>
-<p>Como efeito colateral positivo, assumir o papel de líder conversando com sua equipe técnica destrava uma comunicação muito mais natural, direta e estruturada (<abbr class="concept-term" title="Engenharia de comunicação técnica que converte o raciocínio em grafo típico de arquitetos (sistêmico, multidimensional e cheio de condições de contorno) em prosa linear enxuta usando BLUF (Bottom Line Up Fro...">Escrita Técnica Estruturada: Princípio da Pirâmide (BLUF) e Desempilhamento Sintático</abbr>), eliminando a paralisia de tentar redigir o &quot;prompt perfeito&quot;.</p>
+<p>Como efeito colateral positivo, assumir o papel de líder conversando com sua equipe técnica destrava uma comunicação muito mais natural, direta e estruturada (<abbr class="concept-term" title="Engenharia de comunicação técnica que converte o raciocínio em grafo típico de arquitetos (sistêmico, multidimensional e cheio de condições de contorno) em prosa linear enxuta usando BLUF (Bottom Line Up Front), árvores sintáticas rasas e externalização de parênteses via hipertexto na Wiki LLM.">Escrita Técnica Estruturada: Princípio da Pirâmide (BLUF) e Desempilhamento Sintático</abbr>), eliminando a paralisia de tentar redigir o &quot;prompt perfeito&quot;.</p>
 <div class="table-wrap"><table><thead><tr><th class="align-left">Dimensão</th><th class="align-left">Interação Monolítica (&quot;Operador de Ferramenta&quot;)</th><th class="align-left">Liderança Incremental (&quot;Gestor de Tiny Team&quot;)</th></tr></thead><tbody><tr><td class="align-left"><strong>Postura Cognitiva</strong></td><td class="align-left">Tenta especificar tudo em 1 comando único.</td><td class="align-left">Decompõe o problema, pede plano e guia passo a passo.</td></tr><tr><td class="align-left"><strong>Volume do Output</strong></td><td class="align-left">Massivo (difícil de ler e auditar com rigor).</td><td class="align-left">Enxuto e direcional (100% auditável pelo humano).</td></tr><tr><td class="align-left"><strong>Risco de Alucinação Humana</strong></td><td class="align-left"><strong>Crítico</strong>: o revisor aprova falhas por fadiga visual.</td><td class="align-left"><strong>Baixo</strong>: desvios são interceptados no nascedouro.</td></tr><tr><td class="align-left"><strong>Escala Multi-Terminal</strong></td><td class="align-left">Inviável (perda rápida de contexto entre frentes).</td><td class="align-left">Sustentável (cada terminal avança em marcos curtos).</td></tr></tbody></table></div>
-<h3 id="3-3-orquestracao-humana-multi-terminal-vs-subagentes-e-agent-swarm">3.3. Orquestração Humana Multi-Terminal vs. Subagentes e <em>Agent Swarm</em><a class="heading-anchor" href="#3-3-orquestracao-humana-multi-terminal-vs-subagentes-e-agent-swarm" aria-label="Link para esta seção">#</a></h3>
+<h3 id="3-3-orquestracao-humana-multi-terminal-vs-subagentes-e-agent-swarm">3.3. Orquestração Humana Multi-Terminal vs. Subagentes e <em>Agent Swarm</em><a class="heading-anchor" href="#3-3-orquestracao-humana-multi-terminal-vs-subagentes-e-agent-swarm" aria-label="#">#</a></h3>
 <p>Quando adotei múltiplos terminais abertos para construir diferentes módulos correlatos da plataforma, ainda não utilizava o recurso de subagentes autônomos ou <em>Swarm</em> (<em>Blackboard Pattern</em>). Na arquitetura de sistemas multi-agentes (<em>MAS</em>), essa escolha inicial revelou um <em>trade-off</em> fundamental entre dois padrões de orquestração:</p>
 <ul><li><strong>Orquestração Humana Multi-Terminal (<em>Human-in-the-Loop Parallel Sessions</em> / <em>Maestro Humano</em>)</strong>: Cada terminal aberto funciona como um processo com janela de contexto isolada. O arquiteto humano é o roteador central (<em>Hub-and-Spoke</em>) que decide qual terminal trata de qual domínio, aprova cada passo incremental e sincroniza o estado pelo repositório Git.</li><li><strong>Orquestração Autônoma (<em>Hierarchical Subagents</em> e <em>Agent Swarm</em>)</strong>: Um agente coordenador divide uma tarefa e dispara vários agentes trabalhadores (<em>workers</em>) que conversam entre si em um quadro compartilhado (<em>shared message board</em>).</li></ul>
 <div class="table-wrap"><table><thead><tr><th class="align-left">Critério Arquitetural</th><th class="align-left">Múltiplos Terminais (<em>Maestro Humano</em>)</th><th class="align-left">Subagentes / <em>Swarm</em> (<em>Orquestração Autônoma</em>)</th></tr></thead><tbody><tr><td class="align-left"><strong>Quem coordena a fronteira?</strong></td><td class="align-left"><strong>O Arquiteto Humano</strong>, validando o impacto entre os terminais A e B.</td><td class="align-left"><strong>O Agente Coordenador</strong>, distribuindo fatias via <em>message board</em>.</td></tr><tr><td class="align-left"><strong>Risco de Alucinação Humana</strong></td><td class="align-left"><strong>Baixo</strong>: cada terminal avança em passos curtos sob revisão direta.</td><td class="align-left"><strong>Alto (<em>Compounding Error</em>)</strong>: agentes podem amplificar uma premissa errada entre si antes da revisão humana.</td></tr><tr><td class="align-left"><strong>Custo de Tokens (Quota)</strong></td><td class="align-left"><strong>Baixo e sob demanda</strong>: cada terminal só consome recursos quando acionado.</td><td class="align-left"><strong>Alto (<em>Quota Heavy</em>)</strong>: múltiplos agentes executando turnos simultâneos em background.</td></tr><tr><td class="align-left"><strong>Cenário Ideal de Aplicação</strong></td><td class="align-left">Domínios distintos ou correlatos que exigem tomada de decisão arquitetural contínua.</td><td class="align-left">Fatiamento homogêneo de uma mesma tarefa (<em>sharding</em>) ou revisão cruzada (<em>autor + verificador</em>).</td></tr></tbody></table></div>
 <p>Aprender primeiro a liderar múltiplos terminais como gestor humano é o que prepara o arquiteto para usar um <em>Swarm</em> com segurança: você desenvolve a disciplina de especificar fronteiras claras antes de delegar paralelismo autônomo.</p>
-<h3 id="3-4-trade-offs-condicoes-de-contorno-e-quando-nao-usar">3.4. Trade-offs, Condições de Contorno e Quando NÃO Usar<a class="heading-anchor" href="#3-4-trade-offs-condicoes-de-contorno-e-quando-nao-usar" aria-label="Link para esta seção">#</a></h3>
+<h3 id="3-4-trade-offs-condicoes-de-contorno-e-quando-nao-usar">3.4. Trade-offs, Condições de Contorno e Quando NÃO Usar<a class="heading-anchor" href="#3-4-trade-offs-condicoes-de-contorno-e-quando-nao-usar" aria-label="#">#</a></h3>
 <p>Toda decisão arquitetural possui custos e limites claros:</p>
 <ul><li><strong>Maior Número de Turnos Interativos</strong>: Liderar de forma incremental exige presença ativa nas transições de etapa. Para tarefas triviais e puramente mecânicas (como converter um arquivo JSON em YAML), exigir plano prévio adiciona latência desnecessária; nesses casos, a delegação em turno único é suficiente.</li><li><strong>A Gestão Não Substitui o Fundamento Arquitetural</strong>: Um gestor não precisa saber cada linha de código melhor que seus especialistas, mas <strong>jamais pode ser tecnicamente leigo</strong>. Se o profissional não compreender acoplamento, segurança e modelagem de domínio, mesmo <em>outputs</em> pequenos provocarão alucinação humana.</li><li><strong>Necessidade de Guardrails Determinísticos</strong>: Em múltiplos terminais abertos ou em <em>Swarms</em>, a supervisão humana incremental deve ser combinada com barreiras automatizadas em código (<abbr class="concept-term" title="Arquitetura de governança determinística que intercepta chamadas de ferramentas de agentes LLM (PreToolUse e PostToolUse) usando catálogo declarativo YAML e validação em tempo de execução (&lt;30ms).">Guardrails-as-Code para Agentes de IA</abbr>) para evitar que a diluição de instruções (<em>Instruction Dilution</em>) quebre invariantes de segurança, conforme demonstrado em <a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/"><code>PUB-2026-001</code></a>.</li></ul>
 <hr>
-<h2 id="4-materializacao-em-codigo-simulando-a-fadiga-cognitiva-vs-auditoria-incremental">4. Materialização em Código: Simulando a Fadiga Cognitiva vs. Auditoria Incremental<a class="heading-anchor" href="#4-materializacao-em-codigo-simulando-a-fadiga-cognitiva-vs-auditoria-incremental" aria-label="Link para esta seção">#</a></h2>
+<h2 id="4-materializacao-em-codigo-simulando-a-fadiga-cognitiva-vs-auditoria-incremental">4. Materialização em Código: Simulando a Fadiga Cognitiva vs. Auditoria Incremental<a class="heading-anchor" href="#4-materializacao-em-codigo-simulando-a-fadiga-cognitiva-vs-auditoria-incremental" aria-label="#">#</a></h2>
 <p>Para demonstrar por que <em>outputs</em> monolíticos disparam a alucinação humana enquanto passos incrementais preservam a qualidade arquitetural, construímos o simulador verificável em <span class="repo-ref" title="Referência interna do acervo fonte"><code>./lab/simulador_auditoria_incremental.py</code></span>.</p>
 <p>O script modela a curva de retenção crítica do revisor humano em função do tamanho do <em>output</em> entregue pelo agente em cada turno:</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code>Copiar</button></div><pre><code class="language-python">def calcular_capacidade_avaliacao_humana(linhas_output: int) -&gt; float:
-    &quot;&quot;&quot;Modela a curva de atenção crítica do revisor humano conforme o volume do output.&quot;&quot;&quot;
-    if linhas_output &lt;= 0:
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy-code data-copied-label="Copiado">Copiar</button></div><pre><code class="language-python">def compute_human_review_capacity(output_lines: int) -&gt; float:
+    &quot;&quot;&quot;Model human reviewer critical retention as a function of output size.&quot;&quot;&quot;
+    if output_lines &lt;= 0:
         return 1.0
-    ponto_inflexao = 320.0
-    declive = 140.0
-    capacidade = 1.0 / (1.0 + math.exp((linhas_output - ponto_inflexao) / declive))
-    return round(max(0.08, min(0.95, capacidade)), 3)</code></pre></div>
+    inflection_point = 320.0
+    slope = 140.0
+    capacity = 1.0 / (1.0 + math.exp((output_lines - inflection_point) / slope))
+    return round(max(0.08, min(0.95, capacity)), 3)</code></pre></div>
 <p>Ao executar a simulação para um épico de 1.200 linhas (<code>python3 acervo/2026/002-alucinacao-humana-lideranca-incremental-agentes/lab/simulador_auditoria_incremental.py</code>):</p>
 <ul><li><strong>No Modo Monolítico (1 passo de 1.200 linhas sem plano prévio)</strong>: A capacidade humana de avaliação cai para <strong>8.0%</strong>, deixando passar <strong>17 desvios arquiteturais ocultos</strong> para produção (o revisor alucina que o pacote completo está íntegro).</li><li><strong>Na Liderança Incremental (12 passos de 100 linhas com plano prévio)</strong>: A capacidade de avaliação humana permanece em <strong>82.8%</strong> em todos os turnos, reduzindo a dívida oculta a <strong>zero</strong>.</li></ul>
 <hr>
-<h2 id="5-licoes-transferiveis-para-projetos-reais">5. Lições Transferíveis para Projetos Reais<a class="heading-anchor" href="#5-licoes-transferiveis-para-projetos-reais" aria-label="Link para esta seção">#</a></h2>
+<h2 id="5-licoes-transferiveis-para-projetos-reais">5. Lições Transferíveis para Projetos Reais<a class="heading-anchor" href="#5-licoes-transferiveis-para-projetos-reais" aria-label="#">#</a></h2>
 <p>Para aplicar a liderança incremental de agentes amanhã no seu fluxo de engenharia ou na sua equipe:</p>
-<ol><li><strong>Audite a sua própria alucinação antes de culpar o modelo</strong>: Se você está prestes a aprovar um bloco de código ou documento gerado por IA que você não conseguiria explicar no quadro branco, pare. Você acabou de entrar em estado de alucinação humana por excesso de <em>output</em>.</li><li><strong>Use habilidades de gestão no terminal</strong>: Trate o agente como um engenheiro do seu time. Dê contexto do objetivo, peça primeiro o plano de ataque, questione premissas e só então autorize a implementação.</li><li><strong>Reduza o tamanho do prompt para reduzir o tamanho do passo</strong>: Prompts curtos e focados evitam <em>Context Rot</em> e geram <em>outputs</em> pequenos e direcionais. É o tamanho enxuto da resposta que garante o seu poder de revisão e correção de desvio.</li><li><strong>Escolha conscientemente entre Múltiplos Terminais e <em>Swarm</em></strong>: Use múltiplos terminais guiados por você (<em>Human-in-the-Loop</em>) quando estiver evoluindo domínios distintos ou correlatos que exigem decisão arquitetural passo a passo; reserve subagentes e <em>Swarms</em> autônomos para subtarefas fatiáveis cujos critérios de aceite já estejam fechados.</li></ol>
+<ol><li><strong>Audite a sua própria alucinação antes de culpar o modelo</strong>: Se você está prestes a aprovar um bloco de código ou documento gerado por IA que você não conseguiria explicar no quadro branco, pare. Você acabou de entrar em estado de alucinação humana por excesso de <em>output</em>.</li><li><strong>Use habilidades de gestão no terminal</strong>: Trate o agente como um engenheiro do seu time. Dê contexto do objetivo, peça primeiro o plano de ataque, questione premissas e só então autorize a implementação.</li><li><strong>Reduza o tamanho do prompt para reduzir o tamanho do passo</strong>: Prompts curtos e focados evitam <em>Context Rot</em> e geram <em>outputs</em> pequenos e direcionais. É o tamanho enxuto da resposta que garante o seu poder de revisão e correção de desvio.</li><li><strong>Escolha conscientemente entre Múltiplos Terminais e <em>Swarm</strong></em>: Use múltiplos terminais guiados por você (<em>Human-in-the-Loop</em>) quando estiver evoluindo domínios distintos ou correlatos que exigem decisão arquitetural passo a passo; reserve subagentes e <em>Swarms</em> autônomos para subtarefas fatiáveis cujos critérios de aceite já estejam fechados.</li></ol>
+      
       <div class="doc-footer-meta">
-        <div>Liderança técnica &middot; Estudo de caso &middot; Sênior / Staff</div>
+        <div>Liderança &middot; Estudo de caso &middot; Sênior / Staff</div>
         <div class="doc-tags"><span class="doc-tag">#arquitetura-software</span><span class="doc-tag">#context-engineering</span><span class="doc-tag">#governanca-ia</span><span class="doc-tag">#guardrails-as-code</span><span class="doc-tag">#multi-agent-systems</span><span class="doc-tag">#sdlc-ia</span></div>
       </div>
       <section class="related-block"><h2>Série: Engenharia de Agentes na Prática</h2><ol><li>Parte 1 — <a href="/artigos/001-segundo-cerebro-editorial-ia-biblioteconomia/">Da Biblioteconomia aos Agentes de IA: Arquitetando um Segundo Cérebro Editorial Git-Native com Guardrails-as-Code</a></li><li><strong>Parte 2 — A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams</strong> (você está aqui)</li></ol></section>
-      
     </article>
-    <aside class="doc-toc" aria-label="Sumário"><p class="toc-title">Neste texto</p><ul class="toc-list"><li class="toc-h2"><a href="#1-o-problema-real-quando-o-humano-alucina-diante-do-output">1. O Problema Real: Quando o Humano Alucina Diante do Output</a></li><li class="toc-h2"><a href="#2-por-que-a-abordagem-convencional-falha-o-tabu-da-humanizacao-e-o-mito-do-prompt-unico">2. Por que a Abordagem Convencional Falha: O Tabu da Humanização e o Mito do Prompt Único</a></li><li class="toc-h2"><a href="#3-decisao-arquitetural-e-trade-offs-o-arquiteto-como-gestor-de-especialistas-sinteticos">3. Decisão Arquitetural e Trade-offs: O Arquiteto como Gestor de Especialistas Sintéticos</a></li><li class="toc-h3"><a href="#3-1-a-assimetria-entre-gestor-e-especialista">3.1. A Assimetria entre Gestor e Especialista</a></li><li class="toc-h3"><a href="#3-2-interacao-incremental-e-desbloqueio-da-escrita-natural">3.2. Interação Incremental e Desbloqueio da Escrita Natural</a></li><li class="toc-h3"><a href="#3-3-orquestracao-humana-multi-terminal-vs-subagentes-e-agent-swarm">3.3. Orquestração Humana Multi-Terminal vs. Subagentes e Agent Swarm</a></li><li class="toc-h3"><a href="#3-4-trade-offs-condicoes-de-contorno-e-quando-nao-usar">3.4. Trade-offs, Condições de Contorno e Quando NÃO Usar</a></li><li class="toc-h2"><a href="#4-materializacao-em-codigo-simulando-a-fadiga-cognitiva-vs-auditoria-incremental">4. Materialização em Código: Simulando a Fadiga Cognitiva vs. Auditoria Incremental</a></li><li class="toc-h2"><a href="#5-licoes-transferiveis-para-projetos-reais">5. Lições Transferíveis para Projetos Reais</a></li></ul></aside>
+    <aside class="doc-toc" aria-label="Neste texto"><p class="toc-title">Neste texto</p><ul class="toc-list"><li class="toc-h2"><a href="#1-o-problema-real-quando-o-humano-alucina-diante-do-output">1. O Problema Real: Quando o Humano Alucina Diante do Output</a></li><li class="toc-h2"><a href="#2-por-que-a-abordagem-convencional-falha-o-tabu-da-humanizacao-e-o-mito-do-prompt-unico">2. Por que a Abordagem Convencional Falha: O Tabu da Humanização e o Mito do Prompt Único</a></li><li class="toc-h2"><a href="#3-decisao-arquitetural-e-trade-offs-o-arquiteto-como-gestor-de-especialistas-sinteticos">3. Decisão Arquitetural e Trade-offs: O Arquiteto como Gestor de Especialistas Sintéticos</a></li><li class="toc-h3"><a href="#3-1-a-assimetria-entre-gestor-e-especialista">3.1. A Assimetria entre Gestor e Especialista</a></li><li class="toc-h3"><a href="#3-2-interacao-incremental-e-desbloqueio-da-escrita-natural">3.2. Interação Incremental e Desbloqueio da Escrita Natural</a></li><li class="toc-h3"><a href="#3-3-orquestracao-humana-multi-terminal-vs-subagentes-e-agent-swarm">3.3. Orquestração Humana Multi-Terminal vs. Subagentes e Agent Swarm</a></li><li class="toc-h3"><a href="#3-4-trade-offs-condicoes-de-contorno-e-quando-nao-usar">3.4. Trade-offs, Condições de Contorno e Quando NÃO Usar</a></li><li class="toc-h2"><a href="#4-materializacao-em-codigo-simulando-a-fadiga-cognitiva-vs-auditoria-incremental">4. Materialização em Código: Simulando a Fadiga Cognitiva vs. Auditoria Incremental</a></li><li class="toc-h2"><a href="#5-licoes-transferiveis-para-projetos-reais">5. Lições Transferíveis para Projetos Reais</a></li></ul></aside>
   </div>
 </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>&copy; 2026 Bernardo Hoelz. Site estático, sem cookies.</span>
       <div class="footer-links">
-        
+        <a href="/labs/">Laboratório</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/bernardohoelz" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
