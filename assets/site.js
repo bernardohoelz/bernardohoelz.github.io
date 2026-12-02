@@ -33,6 +33,30 @@
       }, { passive: true });
     }
 
+    const mobileMq = window.matchMedia && window.matchMedia("(max-width: 60rem)");
+    function syncTocDisclosure() {
+      const isMobile = !!(mobileMq && mobileMq.matches);
+      document.querySelectorAll(".toc-details").forEach(function (det) {
+        if (isMobile) {
+          det.removeAttribute("open");
+        } else {
+          det.setAttribute("open", "");
+        }
+      });
+    }
+    syncTocDisclosure();
+    if (mobileMq && mobileMq.addEventListener) {
+      mobileMq.addEventListener("change", syncTocDisclosure);
+    }
+    document.querySelectorAll(".toc-details .toc-list a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        if (mobileMq && mobileMq.matches) {
+          const det = link.closest(".toc-details");
+          if (det) det.removeAttribute("open");
+        }
+      });
+    });
+
     document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const block = btn.closest(".code-block");
