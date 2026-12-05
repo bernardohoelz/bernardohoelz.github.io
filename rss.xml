@@ -6,6 +6,12 @@
     <description>Artigos de Bernardo Hoelz sobre arquitetura de sistemas, cloud e plataformas — decisões técnicas, limites e lições de produção.</description>
     <language>pt-BR</language>
     <item>
+      <title>Anatomia de uma Plataforma Componível com Múltiplos Agentes: Especificação Antes do Código, Terminais Paralelos e FinOps de Tokens</title>
+      <link>https://bernardohoelz.com.br/artigos/008-estudo-caso-plataforma-modular-agentes/</link>
+      <guid>https://bernardohoelz.com.br/artigos/008-estudo-caso-plataforma-modular-agentes/</guid>
+      <description>Estudo de caso arquitetural sobre a substituição de silos departamentais por uma Plataforma Corporativa Componível de Arquitetura e Governança. Demonstra como separar especificações formais e implementação em dois repositórios, evoluir uma fundação Shared Core em Cloud Run ao longo de quatro ondas e orquestrar 26 sessões de agentes com 82,1% de reaproveitamento de cache resultaram, como consequência direta da disciplina de engenharia, em 11 módulos consolidados em 33 dias corridos.</description>
+    </item>
+    <item>
       <title>A alucinação não é da IA, é sua: liderança incremental de agentes na era dos Tiny Teams</title>
       <link>https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/</link>
       <guid>https://bernardohoelz.com.br/artigos/002-alucinacao-humana-lideranca-incremental-agentes/</guid>

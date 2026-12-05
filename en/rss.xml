@@ -6,6 +6,12 @@
     <description>Technical essays and lab notes by Bernardo Hoelz on systems architecture, cloud platforms, and deterministic AI engineering.</description>
     <language>en</language>
     <item>
+      <title>Anatomy of a Composable Platform Built with Parallel Agents: Spec-Driven Architecture, Multi-Terminal Leadership, and Token FinOps</title>
+      <link>https://bernardohoelz.com.br/en/articles/008-multi-agent-composable-platform-parallel-terminals-token-finops/</link>
+      <guid>https://bernardohoelz.com.br/en/articles/008-multi-agent-composable-platform-parallel-terminals-token-finops/</guid>
+      <description>Architectural case study on replacing departmental silos with an Enterprise Composable Architecture and Governance Platform. Demonstrates how decoupling formal specifications from code across two repositories, evolving a Cloud Run Shared Core across four waves, and steering 26 isolated agent sessions with an 82.1% context cache hit ratio resulted—as a direct consequence of engineering discipline—in 11 integrated modules within 33 calendar days.</description>
+    </item>
+    <item>
       <title>The Hallucination Isn&#x27;t the AI&#x27;s—It&#x27;s Yours: Incremental Agent Leadership in the Tiny Teams Era</title>
       <link>https://bernardohoelz.com.br/en/articles/002-human-hallucination-incremental-agent-leadership/</link>
       <guid>https://bernardohoelz.com.br/en/articles/002-human-hallucination-incremental-agent-leadership/</guid>
